@@ -15,15 +15,17 @@ class FakeLLMClient:
 
         self.last_messages = messages
 
-        data = response_model.model_validate({
-            "claims": [
-                {
-                    "statement": "BM25 ranks documents.",
-                    "source_id": "doc_001",
-                    "quote": "BM25 ranks documents."
-                }
-            ]
-        })
+        data = response_model.model_validate(
+            {
+                "claims": [
+                    {
+                        "statement": "BM25 ranks documents.",
+                        "source_id": "doc_001",
+                        "quote": "BM25 ranks documents.",
+                    }
+                ]
+            }
+        )
 
         return LLMResult(
             data=data,
@@ -42,10 +44,7 @@ def test_claim_generator():
 
     request = ClaimRequest(
         question="What does BM25 do?",
-        passage=Passage(
-            source_id="doc_001",
-            text="BM25 ranks documents."
-        )
+        passage=Passage(source_id="doc_001", text="BM25 ranks documents."),
     )
 
     result = generator.generate(request)
@@ -57,6 +56,4 @@ def test_claim_generator():
 
     assert fake_client.last_messages is not None
     assert fake_client.last_messages[0]["role"] == "system"
-    assert "What does BM25 do?" in (
-        fake_client.last_messages[1]["content"]
-    )
+    assert "What does BM25 do?" in (fake_client.last_messages[1]["content"])

@@ -1,6 +1,6 @@
 import pytest
-
 from pydantic import ValidationError
+
 from evidence_forge.schemas import ClaimResponse
 
 
@@ -43,6 +43,7 @@ def test_empty_claims():
     response = ClaimResponse.model_validate_json(raw)
 
     assert response.claims == []
+
 
 @pytest.mark.parametrize("quote", ["", "   "])
 def test_empty_quotation_rejected(quote):

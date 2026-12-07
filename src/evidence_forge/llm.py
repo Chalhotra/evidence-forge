@@ -1,11 +1,22 @@
-from dataclasses import dataclass
+import logging
 import time
+from dataclasses import dataclass
 from typing import Generic, Protocol, TypeVar
 
-from groq import Groq
-from pydantic import BaseModel
+from groq import APIConnectionError, APIStatusError, Groq
+from pydantic import BaseModel, ValidationError
+
+from evidence_forge.errors import (
+    LLMOutputError,
+    LLMRequestError,
+    LLMUnavailableError,
+)
 
 T = TypeVar("T", bound=BaseModel)
+
+
+logger = logging.getLogger(__name__)
+
 
 @dataclass(frozen=True)
 class LLMResult(Generic[T]):
@@ -21,8 +32,8 @@ class LLMClient(Protocol):
         self,
         messages: list[dict[str, str]],
         response_model: type[T],
-    ) -> LLMResult[T]:
-        ...
+    ) -> LLMResult[T]: ...
+
 
 class GroqLLMClient:
     def __init__(self, client: Groq, model: str):
@@ -37,38 +48,60 @@ class GroqLLMClient:
 
         start = time.perf_counter()
 
-        response = self.client.chat.completions.create(
-            model=self.model,
-            messages=messages,
-            temperature=0.2,
-            max_completion_tokens=1024,
-            response_format={
-                "type": "json_schema",
-                "json_schema": {
-                    "name": response_model.__name__,
-                    "strict": True,
-                    "schema": response_model.model_json_schema(),
-                }
-            }
-        )
+        try:
+            response = self.client.chat.completions.create(
+                model=self.model,
+                messages=messages,
+                temperature=0.2,
+                max_completion_tokens=1024,
+                response_format={
+                    "type": "json_schema",
+                    "json_schema": {
+                        "name": response_model.__name__,
+                        "strict": True,
+                        "schema": response_model.model_json_schema(),
+                    },
+                },
+            )
+        except APIConnectionError as exc:
+            raise LLMUnavailableError("Unable to connect to the LLM provider.") from exc
+        except APIStatusError as exc:
+            status = exc.status_code
 
-        latency_ms = (time.perf_counter() - start) * 1000
+            if status in {408, 409, 429} or status >= 500:
+                raise LLMUnavailableError(
+                    f"LLM provider temporarily unavailable: HTTP {status}"
+                ) from exc
+
+            raise LLMRequestError(f"LLM request rejected: HTTP {status}") from exc
+
+        if not response.choices:
+            raise LLMOutputError("Provider returned no choices.")
 
         choice = response.choices[0]
 
         if choice.finish_reason != "stop":
-            raise RuntimeError(
-                f"Incomplete response: {choice.finish_reason}"
-            )
+            raise LLMOutputError(f"Unexpected finish reason: {choice.finish_reason}")
 
-        if choice.message.content is None:
-            raise RuntimeError("Model returned no content")
+        if not choice.message.content or not choice.message.content.strip():
+            raise LLMOutputError("Model returned no content")
 
-        data = response_model.model_validate_json(
-            choice.message.content
-        )
+        try:
+            data = response_model.model_validate_json(choice.message.content)
+        except ValidationError as exc:
+            raise LLMOutputError("Model response failed schema validation.") from exc
 
+        latency_ms = (time.perf_counter() - start) * 1000
         usage = response.usage
+
+        logger.info(
+            "Generation completed | model=%s latency_ms=%.2f "
+            "prompt_tokens=%s completion_tokens=%s",
+            response.model,
+            latency_ms,
+            usage.prompt_tokens if usage else None,
+            usage.completion_tokens if usage else None,
+        )
 
         return LLMResult(
             data=data,

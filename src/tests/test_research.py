@@ -4,11 +4,11 @@ from unittest.mock import Mock
 import pytest
 from pydantic import ValidationError
 
+from evidence_forge.errors import LLMOutputError
 from evidence_forge.generator import SubquestionsGenerator
 from evidence_forge.llm import GroqLLMClient, LLMResult
 from evidence_forge.prompts import RESEARCH_PLANNING_PROMPT
 from evidence_forge.schemas import ResearchPlan, ResearchRequest
-
 
 SUBQUESTIONS = [
     "How does BM25 score documents?",
@@ -22,11 +22,18 @@ def test_research_plan_accepts_three_subquestions():
     assert ResearchPlan.model_validate_json(plan.model_dump_json()) == plan
 
 
-@pytest.mark.parametrize("subquestions", [
-    [], SUBQUESTIONS[:2], SUBQUESTIONS + ["Another question?"],
-    ["", *SUBQUESTIONS[:2]], ["   ", *SUBQUESTIONS[:2]],
-    [None, *SUBQUESTIONS[:2]], [123, *SUBQUESTIONS[:2]],
-])
+@pytest.mark.parametrize(
+    "subquestions",
+    [
+        [],
+        SUBQUESTIONS[:2],
+        SUBQUESTIONS + ["Another question?"],
+        ["", *SUBQUESTIONS[:2]],
+        ["   ", *SUBQUESTIONS[:2]],
+        [None, *SUBQUESTIONS[:2]],
+        [123, *SUBQUESTIONS[:2]],
+    ],
+)
 def test_research_plan_rejects_invalid_subquestions(subquestions):
     with pytest.raises(ValidationError):
         ResearchPlan(subquestions=subquestions)
@@ -38,10 +45,13 @@ def test_research_request_rejects_invalid_question(question):
         ResearchRequest(question=question)
 
 
-@pytest.mark.parametrize("model, data", [
-    (ResearchRequest, {"question": "How does BM25 work?", "extra": True}),
-    (ResearchPlan, {"subquestions": SUBQUESTIONS, "extra": True}),
-])
+@pytest.mark.parametrize(
+    "model, data",
+    [
+        (ResearchRequest, {"question": "How does BM25 work?", "extra": True}),
+        (ResearchPlan, {"subquestions": SUBQUESTIONS, "extra": True}),
+    ],
+)
 def test_research_schemas_reject_extra_fields(model, data):
     with pytest.raises(ValidationError):
         model.model_validate(data)
@@ -50,8 +60,11 @@ def test_research_schemas_reject_extra_fields(model, data):
 def test_subquestions_generator_uses_research_prompt_and_schema():
     llm = Mock()
     expected = LLMResult(
-        data=ResearchPlan(subquestions=SUBQUESTIONS), model="fake-model",
-        latency_ms=0, prompt_tokens=10, completion_tokens=20,
+        data=ResearchPlan(subquestions=SUBQUESTIONS),
+        model="fake-model",
+        latency_ms=0,
+        prompt_tokens=10,
+        completion_tokens=20,
     )
     llm.generate.return_value = expected
     request = ResearchRequest(question="How does BM25 compare with vector search?")
@@ -82,7 +95,7 @@ def test_research_generation_validates_llm_output(subquestions):
     if len(subquestions) == 3:
         assert generator.generate(request).data.subquestions == SUBQUESTIONS
     else:
-        with pytest.raises(ValidationError):
+        with pytest.raises(LLMOutputError):
             generator.generate(request)
 
 
@@ -96,11 +109,15 @@ def test_main_calls_research_generator(monkeypatch, capsys):
     llm = Mock()
     monkeypatch.setattr(main_module, "GroqLLMClient", Mock(return_value=llm))
     claim_result = LLMResult(
-        data=ResearchPlan(subquestions=SUBQUESTIONS), model="fake-model",
-        latency_ms=0, prompt_tokens=10, completion_tokens=20,
+        data=ResearchPlan(subquestions=SUBQUESTIONS),
+        model="fake-model",
+        latency_ms=0,
+        prompt_tokens=10,
+        completion_tokens=20,
     )
     monkeypatch.setattr(
-        main_module, "ClaimGenerator",
+        main_module,
+        "ClaimGenerator",
         Mock(return_value=Mock(generate=Mock(return_value=claim_result))),
     )
     research_generator = Mock()
