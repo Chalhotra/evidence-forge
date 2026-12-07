@@ -32,7 +32,6 @@ class Claim(StrictModel):
 class ClaimResponse(StrictModel):
     claims: list[Claim]
 
-
 # the below code is just to tinker around with json serialization and deserialization    
 
 # if __name__ == "__main__":

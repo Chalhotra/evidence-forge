@@ -5,8 +5,8 @@ from dotenv import load_dotenv
 from groq import Groq
 from evidence_forge.prompts import build_claim_messages
 from evidence_forge.schemas import ClaimRequest, ClaimResponse, Passage
-
-
+from evidence_forge.generator import ClaimGenerator
+from evidence_forge.llm import GroqLLMClient
 
 TEST_CASES = (
     (
@@ -44,39 +44,6 @@ TEST_CASES = (
 )
 
 
-def perform_inference(client: Groq, request: ClaimRequest) -> ClaimResponse:
-    start = time.perf_counter()
-
-    response = client.chat.completions.create(
-        model=os.environ["LLM_MODEL"],
-        messages=build_claim_messages(request),
-        temperature=0.2,
-        max_completion_tokens=1024,
-        response_format={
-            "type": "json_schema",
-            "json_schema": {
-                "name": "claim_response",
-                "strict": True,
-                "schema": ClaimResponse.model_json_schema()
-            }
-        }
-    )
-
-    elapsed = time.perf_counter() - start
-
-    claims = ClaimResponse.model_validate_json(response.choices[0].message.content)
-
-    if(response.choices[0].finish_reason!="stop"):
-            raise RuntimeError(
-            f"Incomplete response: {response.choices[0].finish_reason}"
-        )
-    print("Response:", claims.model_dump_json())
-    print("Usage:", response.usage)
-    print("Finish reason:", response.choices[0].finish_reason)
-    print(f"Latency: {elapsed:.3f}s")
-    return claims
-
-
 def main() -> None:
     load_dotenv()
 
@@ -85,21 +52,28 @@ def main() -> None:
         timeout=30.0,
         max_retries=0,
     )
+    
+    llm = GroqLLMClient(
+        client=client,
+        model=os.environ["LLM_MODEL"]
+    )
+    
+    generator = ClaimGenerator(llm)
+    
+    for title, request, expected in TEST_CASES:
+        print(title)
+        llm_result = generator.generate(request)
+        print(llm_result.data.model_dump_json(indent=2))
 
-    failures = 0
-    for name, request, expected in TEST_CASES:
-        print(f"\n{name}", flush=True)
-        print("Question:", request.question)
-        print("Passage:", request.passage.text)
-        print("Expected:", expected)
-        try:
-            perform_inference(client, request)
-        except Exception as exc:
-            failures += 1
-            print(f"Inference failed ({type(exc).__name__}): {exc}")
+        print("\nModel:", llm_result.model)
+        print("Prompt tokens:", llm_result.prompt_tokens)
+        print("Completion tokens:", llm_result.completion_tokens)
+        print(f"Latency: {llm_result.latency_ms:.2f} ms")
 
-    if failures:
-        raise SystemExit(f"{failures} of {len(TEST_CASES)} API requests failed.")
+        print(f"expected: {expected}")
+
+
+    
 
 
 if __name__ == "__main__":
