@@ -7,6 +7,8 @@ from evidence_forge.prompts import build_claim_messages
 from evidence_forge.schemas import ClaimRequest, ClaimResponse, Passage
 from evidence_forge.generator import ClaimGenerator
 from evidence_forge.llm import GroqLLMClient
+from evidence_forge.generator import SubquestionsGenerator
+from evidence_forge.schemas import ResearchRequest
 
 TEST_CASES = (
     (
@@ -58,19 +60,32 @@ def main() -> None:
         model=os.environ["LLM_MODEL"]
     )
     
-    generator = ClaimGenerator(llm)
+    # generator = ClaimGenerator(llm)
     
-    for title, request, expected in TEST_CASES:
-        print(title)
-        llm_result = generator.generate(request)
-        print(llm_result.data.model_dump_json(indent=2))
+    # for title, request, expected in TEST_CASES:
+    #     print(title)
+    #     llm_result = generator.generate(request)
+    #     print(llm_result.data.model_dump_json(indent=2))
 
-        print("\nModel:", llm_result.model)
-        print("Prompt tokens:", llm_result.prompt_tokens)
-        print("Completion tokens:", llm_result.completion_tokens)
-        print(f"Latency: {llm_result.latency_ms:.2f} ms")
+    #     print("\nModel:", llm_result.model)
+    #     print("Prompt tokens:", llm_result.prompt_tokens)
+    #     print("Completion tokens:", llm_result.completion_tokens)
+    #     print(f"Latency: {llm_result.latency_ms:.2f} ms")
 
-        print(f"expected: {expected}")
+    #     print(f"expected: {expected}")
+
+
+    research_request = ResearchRequest(
+        question="How does BM25 work and how does it compare with vector search?"
+    )
+    research_generator = SubquestionsGenerator(llm)
+    research_result = research_generator.generate(research_request)
+    print("\nResearch plan for:", research_request.question)
+    print(research_result.data.model_dump_json(indent=2))
+    print("\nModel:", research_result.model)
+    print("Prompt tokens:", research_result.prompt_tokens)
+    print("Completion tokens:", research_result.completion_tokens)
+    print(f"Latency: {research_result.latency_ms:.2f} ms")
 
 
     
