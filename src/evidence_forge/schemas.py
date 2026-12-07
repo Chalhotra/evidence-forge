@@ -1,12 +1,12 @@
 from pydantic import BaseModel, ConfigDict, field_validator
 
-class StrictModel(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-        strict=True
-    )
 
-    @field_validator("*", mode="after") # ensures that no fields have blank strings or whitespace only strings as values
+class StrictModel(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    @field_validator(
+        "*", mode="after"
+    )  # ensures that no fields have blank strings or whitespace only strings as values
     @classmethod
     def reject_blank_strings(cls, value):
         if isinstance(value, str) and not value.strip():
@@ -14,11 +14,11 @@ class StrictModel(BaseModel):
         return value
 
 
-
 class Passage(StrictModel):
     source_id: str
     text: str
-    
+
+
 class ClaimRequest(StrictModel):
     question: str
     passage: Passage
@@ -29,18 +29,20 @@ class Claim(StrictModel):
     source_id: str
     quote: str
 
+
 class ClaimResponse(StrictModel):
     claims: list[Claim]
 
-# the below code is just to tinker around with json serialization and deserialization    
+
+# the below code is just to tinker around with json serialization and deserialization
 
 # if __name__ == "__main__":
 #     claim = Claim(
 #     statement="BM25 accounts for document length.",
 #     source_id="doc_001",
 #     quote="BM25 accounts for document length."
-#     )   
-    
+#     )
+
 #     claim_dict = claim.model_dump()
 #     claim_json = claim.model_dump_json()
 

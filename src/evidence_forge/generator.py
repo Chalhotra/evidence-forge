@@ -7,10 +7,7 @@ class ClaimGenerator:
     def __init__(self, llm: LLMClient):
         self.llm = llm
 
-    def generate(
-        self,
-        request: ClaimRequest
-    ) -> LLMResult[ClaimResponse]:
+    def generate(self, request: ClaimRequest) -> LLMResult[ClaimResponse]:
 
         messages = build_claim_messages(request)
 
