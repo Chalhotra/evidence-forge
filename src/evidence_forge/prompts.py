@@ -1,5 +1,4 @@
-import json
-
+from evidence_forge.schemas import ClaimRequest
 CLAIM_GENERATION_PROMPT = """
 You are an evidence-grounded research assistant.
 
@@ -31,17 +30,8 @@ Rules:
 """
 
 def build_claim_messages(
-    question: str,
-    source_id: str,
-    passage: str
+    request: ClaimRequest
 ) -> list[dict[str, str]]:
-
-    payload = {
-        "question": question,
-        "source_id": source_id,
-        "passage": passage
-    }
-
     return [
         {
             "role": "system",
@@ -49,6 +39,6 @@ def build_claim_messages(
         },
         {
             "role": "user",
-            "content": json.dumps(payload)
+            "content": request.model_dump_json()
         }
     ]
