@@ -1,6 +1,5 @@
 from evidence_forge.schemas import ClaimRequest, ResearchRequest
-
-MAX_RESEARCH_TASKS = 5
+from evidence_forge.config import MAX_RESEARCH_TASKS
 
 
 CLAIM_GENERATION_PROMPT = """

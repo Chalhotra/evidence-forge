@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, field_validator
 
 
@@ -46,6 +48,17 @@ class ResearchTask(StrictModel):
 
 class ResearchPlan(StrictModel):
     tasks: list[ResearchTask]
+    
+
+class PlanningResult(StrictModel):
+    plan: ResearchPlan
+    method: Literal["llm", "fallback"]
+    fallback_reason: str | None = None
+    
+    model: str | None = None
+    latency_ms: float | None = None
+    prompt_tokens: int | None = None
+    completion_tokens: int | None = None
 
 
 # the below code is just to tinker around with json serialization and deserialization

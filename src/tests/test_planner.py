@@ -1,7 +1,5 @@
 from unittest.mock import Mock
 
-import pytest
-
 from evidence_forge.errors import LLMUnavailableError
 from evidence_forge.llm import LLMClient, LLMResult
 from evidence_forge.planner import ResearchPlanner
@@ -35,7 +33,7 @@ def test_planner_generates_research_plan():
 
     result = planner.generate(request)
 
-    assert result.data == expected_plan
+    assert result.plan == expected_plan
 
     llm.generate.assert_called_once()
 
@@ -44,6 +42,8 @@ def test_planner_generates_research_plan():
     assert arguments["response_model"] is ResearchPlan
 
     assert arguments["messages"][-1]["content"] == request.question
+    assert result.fallback_reason is None
+    assert result.method == "llm"
 
 
 def test_llm_error_propagation():
@@ -53,8 +53,23 @@ def test_llm_error_propagation():
     planner = ResearchPlanner(llm)
     request = ResearchRequest(question="How accurate is BM25?")
 
-    with pytest.raises(LLMUnavailableError, match="unavailable") as exc_info:
-        planner.generate(request)
+    expected_plan = ResearchPlan(
+        tasks=[
+            ResearchTask(
+                facet="General research",
+                question=request.question,
+                search_query=request.question,
+            )
+        ]
+    )
 
-    assert exc_info.value is error
+    result = planner.generate(request)
+
+    assert result.plan == expected_plan
+    assert result.method == "fallback"
+    assert result.fallback_reason == "LLMUnavailableError"
+    assert result.model is None
+    assert result.latency_ms is None
+    assert result.prompt_tokens is None
+    assert result.completion_tokens is None
     llm.generate.assert_called_once()

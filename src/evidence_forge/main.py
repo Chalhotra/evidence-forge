@@ -100,7 +100,7 @@ def main() -> None:
         logger.error("Research planning failed: %s", exc)
         raise SystemExit(f"Research planning failed: {exc}") from None
     print("\nResearch plan for:", research_request.question)
-    print(research_result.data.model_dump_json(indent=2))
+    print(research_result.plan.model_dump_json(indent=2))
     print("\nModel:", research_result.model)
     print("Prompt tokens:", research_result.prompt_tokens)
     print("Completion tokens:", research_result.completion_tokens)
