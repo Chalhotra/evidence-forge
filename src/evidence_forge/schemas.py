@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, field_validator
 
 
 class StrictModel(BaseModel):
@@ -34,19 +34,18 @@ class ClaimResponse(StrictModel):
     claims: list[Claim]
 
 
-class ResearchPlan(StrictModel):
-    subquestions: list[str] = Field(min_length=3, max_length=3)
-
-    @field_validator("subquestions")
-    @classmethod
-    def reject_blank_subquestions(cls, value: list[str]) -> list[str]:
-        if any(not question.strip() for question in value):
-            raise ValueError("Subquestions must not be empty")
-        return value
-
-
 class ResearchRequest(StrictModel):
     question: str
+
+
+class ResearchTask(StrictModel):
+    facet: str
+    question: str
+    search_query: str
+
+
+class ResearchPlan(StrictModel):
+    tasks: list[ResearchTask]
 
 
 # the below code is just to tinker around with json serialization and deserialization
