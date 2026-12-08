@@ -34,6 +34,20 @@ class ClaimResponse(StrictModel):
     claims: list[Claim]
 
 
+class ResearchRequest(StrictModel):
+    question: str
+
+
+class ResearchTask(StrictModel):
+    facet: str
+    question: str
+    search_query: str
+
+
+class ResearchPlan(StrictModel):
+    tasks: list[ResearchTask]
+
+
 # the below code is just to tinker around with json serialization and deserialization
 
 # if __name__ == "__main__":

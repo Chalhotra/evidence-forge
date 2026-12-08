@@ -1,3 +1,4 @@
+import logging
 import time
 from dataclasses import dataclass
 from typing import Generic, Protocol, TypeVar
@@ -13,7 +14,6 @@ from evidence_forge.errors import (
 
 T = TypeVar("T", bound=BaseModel)
 
-import logging
 
 logger = logging.getLogger(__name__)
 

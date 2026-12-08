@@ -1,6 +1,9 @@
 from evidence_forge.llm import LLMClient, LLMResult
 from evidence_forge.prompts import build_claim_messages
-from evidence_forge.schemas import ClaimRequest, ClaimResponse
+from evidence_forge.schemas import (
+    ClaimRequest,
+    ClaimResponse,
+)
 
 
 class ClaimGenerator:

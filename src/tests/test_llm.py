@@ -1,8 +1,10 @@
 from unittest.mock import Mock
 
+import httpx
 import pytest
+from groq import APIConnectionError, APIStatusError
 
-from evidence_forge.errors import LLMOutputError, LLMRequestError
+from evidence_forge.errors import LLMOutputError, LLMRequestError, LLMUnavailableError
 from evidence_forge.llm import GroqLLMClient
 from evidence_forge.schemas import ClaimResponse
 
@@ -53,12 +55,6 @@ def test_truncated_model_output():
             messages=[],
             response_model=ClaimResponse,
         )
-
-
-import httpx
-from groq import APIConnectionError, APIStatusError
-
-from evidence_forge.errors import LLMUnavailableError
 
 
 def test_connection_failure():
