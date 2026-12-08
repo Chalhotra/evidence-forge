@@ -1,0 +1,54 @@
+from dataclasses import dataclass, field
+from typing import Literal
+
+from evidence_forge.schemas import (
+    Claim,
+    Passage,
+    PlanningResult,
+    ResearchTask,
+)
+
+
+TaskStatus = Literal[
+    "pending",
+    "running",
+    "completed",
+    "partial",
+    "failed",
+    "skipped",
+]
+
+RunStatus = Literal[
+    "pending",
+    "planning",
+    "running",
+    "completed",
+    "partial",
+    "failed",
+]
+
+
+@dataclass
+class TaskState:
+    task_id: str
+    task: ResearchTask
+
+    status: TaskStatus = "pending"
+
+    passages: list[Passage] = field(default_factory=list)
+    claims: list[Claim] = field(default_factory=list)
+    errors: list[str] = field(default_factory=list)
+
+
+@dataclass
+class ResearchState:
+    question: str
+
+    status: RunStatus = "pending"
+
+    planning_result: PlanningResult | None = None
+
+    tasks: list[TaskState] = field(default_factory=list)
+
+    llm_calls: int = 0
+    errors: list[str] = field(default_factory=list)
