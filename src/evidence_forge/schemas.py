@@ -1,6 +1,6 @@
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class StrictModel(BaseModel):
@@ -48,17 +48,45 @@ class ResearchTask(StrictModel):
 
 class ResearchPlan(StrictModel):
     tasks: list[ResearchTask]
-    
+
 
 class PlanningResult(StrictModel):
     plan: ResearchPlan
     method: Literal["llm", "fallback"]
     fallback_reason: str | None = None
-    
+
     model: str | None = None
     latency_ms: float | None = None
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
+
+
+class Document(StrictModel):
+    document_id: str
+    source_path: str
+    content_hash: str
+    text: str
+
+
+class Chunk(StrictModel):
+    chunk_id: str
+    document_id: str
+    source_path: str
+    text: str
+    start_char: int = Field(ge=0)
+    end_char: int = Field(gt=0)
+
+    @model_validator(mode="after")
+    def validate_offsets(self) -> Self:
+        if self.end_char <= self.start_char:
+            raise ValueError("end_char must be greater than start_char")
+
+        if self.end_char - self.start_char != len(self.text):
+            raise ValueError("Chunk length must match character offsets")
+
+        return self
+
+    # document.text[chunk.start_char:chunk.end_char] == chunk.text is an invariant that will hold for all documents because of the kind of chunking we're following
 
 
 # the below code is just to tinker around with json serialization and deserialization

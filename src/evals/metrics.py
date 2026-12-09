@@ -8,9 +8,7 @@ from evidence_forge.schemas import ResearchPlan
 def contains_term(text: str, term: str) -> bool:
     pattern = rf"\b{re.escape(term)}\b"
 
-    return bool(
-        re.search(pattern, text, flags=re.IGNORECASE)
-    )
+    return bool(re.search(pattern, text, flags=re.IGNORECASE))
 
 
 def evaluate_coverage(
@@ -19,18 +17,14 @@ def evaluate_coverage(
 ) -> dict[str, bool]:
 
     plan_text = " ".join(
-        f"{task.facet} {task.question} {task.search_query}"
-        for task in plan.tasks
+        f"{task.facet} {task.question} {task.search_query}" for task in plan.tasks
     )
 
     return {
-        aspect: any(
-            contains_term(plan_text, keyword)
-            for keyword in keywords
-        )
+        aspect: any(contains_term(plan_text, keyword) for keyword in keywords)
         for aspect, keywords in expected_aspects.items()
     }
-    
+
 
 def evaluate_plan(
     plan: ResearchPlan,
@@ -52,11 +46,7 @@ def evaluate_plan(
 
     matched = sum(coverage.values())
 
-    coverage_score = (
-        matched / len(coverage)
-        if coverage
-        else 0.0
-    )
+    coverage_score = matched / len(coverage) if coverage else 0.0
 
     return {
         "valid": valid,
@@ -64,4 +54,4 @@ def evaluate_plan(
         "task_limit_passed": 1 <= len(plan.tasks) <= max_tasks,
         "coverage": coverage_score,
         "aspects": coverage,
-    }   
+    }

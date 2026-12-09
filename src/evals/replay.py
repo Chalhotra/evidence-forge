@@ -40,11 +40,13 @@ def replay_recording(recording: dict) -> dict:
                 "Run a new live evaluation to capture it."
             )
         plan = ResearchPlan.model_validate(recorded_plan)
-        results.append({
-            **row,
-            "baseline": baseline,
-            "candidate": evaluate_plan(plan, **expectations),
-        })
+        results.append(
+            {
+                **row,
+                "baseline": baseline,
+                "candidate": evaluate_plan(plan, **expectations),
+            }
+        )
 
     return {
         "dataset": dataset,

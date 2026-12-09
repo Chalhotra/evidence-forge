@@ -16,16 +16,16 @@ if TYPE_CHECKING:
 DATASET_PATH = Path(__file__).with_name("dataset.json")
 
 
-def run_evals(planner: "ResearchPlanner", dataset: list[dict] | None = None) -> list[dict]:
+def run_evals(
+    planner: "ResearchPlanner", dataset: list[dict] | None = None
+) -> list[dict]:
     if dataset is None:
         dataset = json.loads(DATASET_PATH.read_text(encoding="utf-8"))
 
     results = []
 
     for case in dataset:
-        request = ResearchRequest(
-            question=case["question"]
-        )
+        request = ResearchRequest(question=case["question"])
 
         expectations = {
             "expected_aspects": case["expected_aspects"],
@@ -41,34 +41,39 @@ def run_evals(planner: "ResearchPlanner", dataset: list[dict] | None = None) -> 
             planning_result = planner.generate(request)
 
         except LLMError as exc:
-            results.append({
-                "id": case["id"],
-                "method": "error",
-                "error": type(exc).__name__,
-                "baseline": baseline,
-                "candidate": None,
-            })
+            results.append(
+                {
+                    "id": case["id"],
+                    "method": "error",
+                    "error": type(exc).__name__,
+                    "baseline": baseline,
+                    "candidate": None,
+                }
+            )
             continue
 
         candidate = evaluate_plan(
             planning_result.plan,
             **expectations,
         )
-        
-        results.append({
-            "id": case["id"],
-            "method": planning_result.method,
-            "fallback_reason": planning_result.fallback_reason,
-            "model": planning_result.model,
-            "baseline": baseline,
-            "candidate": candidate,
-            "latency_ms": planning_result.latency_ms,
-            "prompt_tokens": planning_result.prompt_tokens,
-            "completion_tokens": planning_result.completion_tokens,
-            "plan": planning_result.plan.model_dump(mode="json"),
-        })
+
+        results.append(
+            {
+                "id": case["id"],
+                "method": planning_result.method,
+                "fallback_reason": planning_result.fallback_reason,
+                "model": planning_result.model,
+                "baseline": baseline,
+                "candidate": candidate,
+                "latency_ms": planning_result.latency_ms,
+                "prompt_tokens": planning_result.prompt_tokens,
+                "completion_tokens": planning_result.completion_tokens,
+                "plan": planning_result.plan.model_dump(mode="json"),
+            }
+        )
 
     return results
+
 
 def summarize(results: list[dict]) -> dict:
     total = len(results)
@@ -76,50 +81,27 @@ def summarize(results: list[dict]) -> dict:
     if total == 0:
         raise ValueError("Evaluation dataset is empty")
 
-    successful = [
-        row for row in results
-        if row["candidate"] is not None
-    ]
+    successful = [row for row in results if row["candidate"] is not None]
 
-    llm_generated = [
-        row for row in successful
-        if row["method"] == "llm"
-    ]
+    llm_generated = [row for row in successful if row["method"] == "llm"]
 
     return {
         "total_cases": total,
         "successful_cases": len(successful),
         "failed_cases": total - len(successful),
-
         "llm_generation_rate": len(llm_generated) / total,
-
-        "fallback_rate": sum(
-            row["method"] == "fallback"
-            for row in results
-        ) / total,
-
-        "baseline_coverage": mean(
-            row["baseline"]["coverage"]
-            for row in results
-        ),
-
-        "system_coverage": sum(
-            row["candidate"]["coverage"]
-            for row in successful
-        ) / total,
-
-        "valid_plan_rate": sum(
-            row["candidate"]["valid"]
-            for row in successful
-        ) / total,
-
+        "fallback_rate": sum(row["method"] == "fallback" for row in results) / total,
+        "baseline_coverage": mean(row["baseline"]["coverage"] for row in results),
+        "system_coverage": sum(row["candidate"]["coverage"] for row in successful)
+        / total,
+        "valid_plan_rate": sum(row["candidate"]["valid"] for row in successful) / total,
         "task_limit_pass_rate": sum(
-            row["candidate"]["task_limit_passed"]
-            for row in successful
-        ) / total,
+            row["candidate"]["task_limit_passed"] for row in successful
+        )
+        / total,
     }
-    
-    
+
+
 def save_recording(report: dict, output_dir: Path) -> Path:
     """Keep a named recording as well as the latest results.json."""
     recordings_dir = output_dir / "recordings"

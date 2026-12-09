@@ -8,7 +8,6 @@ from evidence_forge.schemas import (
     ResearchTask,
 )
 
-
 TaskStatus = Literal[
     "pending",
     "running",

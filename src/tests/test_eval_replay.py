@@ -16,17 +16,23 @@ from evidence_forge.schemas import PlanningResult, ResearchPlan, ResearchTask
 
 @pytest.fixture
 def recording():
-    dataset = [{
-        "id": "bm25",
-        "question": "How does BM25 work?",
-        "expected_aspects": {"mechanism": ["ranking"]},
-        "max_tasks": 2,
-    }]
-    plan = ResearchPlan(tasks=[ResearchTask(
-        facet="Mechanism",
-        question="How does ranking work?",
-        search_query="BM25 ranking",
-    )])
+    dataset = [
+        {
+            "id": "bm25",
+            "question": "How does BM25 work?",
+            "expected_aspects": {"mechanism": ["ranking"]},
+            "max_tasks": 2,
+        }
+    ]
+    plan = ResearchPlan(
+        tasks=[
+            ResearchTask(
+                facet="Mechanism",
+                question="How does ranking work?",
+                search_query="BM25 ranking",
+            )
+        ]
+    )
     planner = Mock()
     planner.generate.return_value = PlanningResult(plan=plan, method="llm")
     results = run_evals(planner, dataset)
@@ -52,7 +58,10 @@ runpy.run_module('evals.replay', run_name='__main__')
     env = {**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1])}
     result = subprocess.run(
         [sys.executable, "-c", script, str(path)],
-        env=env, text=True, capture_output=True, check=True,
+        env=env,
+        text=True,
+        capture_output=True,
+        check=True,
     )
     assert json.loads(result.stdout) == recording
 

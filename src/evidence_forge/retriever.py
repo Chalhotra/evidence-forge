@@ -9,8 +9,7 @@ class Retriever(Protocol):
         self,
         query: str,
         limit: int,
-    ) -> list[Passage]:
-        ...
+    ) -> list[Passage]: ...
 
 
 class StaticRetriever:

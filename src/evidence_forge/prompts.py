@@ -1,6 +1,5 @@
-from evidence_forge.schemas import ClaimRequest, ResearchRequest
 from evidence_forge.config import MAX_RESEARCH_TASKS
-
+from evidence_forge.schemas import ClaimRequest, ResearchRequest
 
 CLAIM_GENERATION_PROMPT = """
 You are an evidence-grounded research assistant.

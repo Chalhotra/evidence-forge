@@ -13,5 +13,6 @@ class LLMRequestError(LLMError):
 class LLMOutputError(LLMError):
     """The model returned an invalid response."""
 
-class InvalidResearchPlanError(Exception): 
+
+class InvalidResearchPlanError(Exception):
     """The research plan violates application constraints."""
