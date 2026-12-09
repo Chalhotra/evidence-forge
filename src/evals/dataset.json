@@ -1,0 +1,41 @@
+[
+  {
+    "id": "simple_001",
+    "question": "What is BM25?",
+    "expected_aspects": {
+      "mechanism": ["ranking", "term frequency", "algorithm", "mechanism"]
+    },
+    "max_tasks": 2
+  },
+  {
+    "id": "comparison_001",
+    "question": "How do BM25 and dense retrieval compare?",
+    "expected_aspects": {
+      "lexical": ["bm25", "lexical", "sparse"],
+      "dense": ["dense retrieval", "vector", "embedding"],
+      "performance": ["accuracy", "performance", "benchmark", "latency"]
+    },
+    "max_tasks": 5
+  },
+  {
+    "id": "hybrid_001",
+    "question": "When should we use hybrid retrieval instead of BM25 or dense retrieval alone?",
+    "expected_aspects": {
+      "bm25": ["bm25", "lexical", "sparse"],
+      "dense": ["dense", "vector", "embedding"],
+      "hybrid": ["hybrid", "fusion", "combination"],
+      "tradeoffs": ["performance", "cost", "latency", "trade-off"]
+    },
+    "max_tasks": 5
+  },
+  {
+    "id": "constrained_001",
+    "question": "Compare embedding models for multilingual retrieval on CPU-only infrastructure.",
+    "expected_aspects": {
+      "multilingual": ["multilingual", "cross-lingual", "language"],
+      "hardware": ["cpu", "memory", "hardware"],
+      "quality": ["accuracy", "quality", "benchmark"]
+    },
+    "max_tasks": 5
+  }
+]

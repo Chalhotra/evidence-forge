@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class StrictModel(BaseModel):
@@ -23,7 +23,7 @@ class Passage(StrictModel):
 
 class ClaimRequest(StrictModel):
     question: str
-    passage: Passage
+    passages: list[Passage] = Field(min_length=1)
 
 
 class Claim(StrictModel):

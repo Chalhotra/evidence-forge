@@ -1,0 +1,306 @@
+{
+  "dataset": [
+    {
+      "id": "simple_001",
+      "question": "What is BM25?",
+      "expected_aspects": {
+        "mechanism": [
+          "ranking",
+          "term frequency",
+          "algorithm",
+          "mechanism"
+        ]
+      },
+      "max_tasks": 2
+    },
+    {
+      "id": "comparison_001",
+      "question": "How do BM25 and dense retrieval compare?",
+      "expected_aspects": {
+        "lexical": [
+          "bm25",
+          "lexical",
+          "sparse"
+        ],
+        "dense": [
+          "dense retrieval",
+          "vector",
+          "embedding"
+        ],
+        "performance": [
+          "accuracy",
+          "performance",
+          "benchmark",
+          "latency"
+        ]
+      },
+      "max_tasks": 5
+    },
+    {
+      "id": "hybrid_001",
+      "question": "When should we use hybrid retrieval instead of BM25 or dense retrieval alone?",
+      "expected_aspects": {
+        "bm25": [
+          "bm25",
+          "lexical",
+          "sparse"
+        ],
+        "dense": [
+          "dense",
+          "vector",
+          "embedding"
+        ],
+        "hybrid": [
+          "hybrid",
+          "fusion",
+          "combination"
+        ],
+        "tradeoffs": [
+          "performance",
+          "cost",
+          "latency",
+          "trade-off"
+        ]
+      },
+      "max_tasks": 5
+    },
+    {
+      "id": "constrained_001",
+      "question": "Compare embedding models for multilingual retrieval on CPU-only infrastructure.",
+      "expected_aspects": {
+        "multilingual": [
+          "multilingual",
+          "cross-lingual",
+          "language"
+        ],
+        "hardware": [
+          "cpu",
+          "memory",
+          "hardware"
+        ],
+        "quality": [
+          "accuracy",
+          "quality",
+          "benchmark"
+        ]
+      },
+      "max_tasks": 5
+    }
+  ],
+  "summary": {
+    "total_cases": 4,
+    "successful_cases": 4,
+    "failed_cases": 0,
+    "llm_generation_rate": 1.0,
+    "fallback_rate": 0.0,
+    "baseline_coverage": 0.5208333333333333,
+    "system_coverage": 1.0,
+    "valid_plan_rate": 1.0,
+    "task_limit_pass_rate": 1.0
+  },
+  "cases": [
+    {
+      "id": "simple_001",
+      "method": "llm",
+      "fallback_reason": null,
+      "model": "openai/gpt-oss-20b",
+      "baseline": {
+        "valid": true,
+        "task_count": 1,
+        "task_limit_passed": true,
+        "coverage": 0.0,
+        "aspects": {
+          "mechanism": false
+        }
+      },
+      "candidate": {
+        "valid": true,
+        "task_count": 2,
+        "task_limit_passed": true,
+        "coverage": 1.0,
+        "aspects": {
+          "mechanism": true
+        }
+      },
+      "latency_ms": 1276.575886644423,
+      "prompt_tokens": 675,
+      "completion_tokens": 525,
+      "plan": {
+        "tasks": [
+          {
+            "facet": "Definition and Purpose",
+            "question": "What is BM25 and what is its purpose in information retrieval?",
+            "search_query": "BM25 definition information retrieval purpose"
+          },
+          {
+            "facet": "Mathematical Formulation",
+            "question": "What is the mathematical formulation of the BM25 scoring function and how are term frequency and document length incorporated?",
+            "search_query": "BM25 mathematical formulation term frequency document length"
+          }
+        ]
+      }
+    },
+    {
+      "id": "comparison_001",
+      "method": "llm",
+      "fallback_reason": null,
+      "model": "openai/gpt-oss-20b",
+      "baseline": {
+        "valid": true,
+        "task_count": 1,
+        "task_limit_passed": true,
+        "coverage": 0.6666666666666666,
+        "aspects": {
+          "lexical": true,
+          "dense": true,
+          "performance": false
+        }
+      },
+      "candidate": {
+        "valid": true,
+        "task_count": 4,
+        "task_limit_passed": true,
+        "coverage": 1.0,
+        "aspects": {
+          "lexical": true,
+          "dense": true,
+          "performance": true
+        }
+      },
+      "latency_ms": 827.0469135604799,
+      "prompt_tokens": 679,
+      "completion_tokens": 485,
+      "plan": {
+        "tasks": [
+          {
+            "facet": "Effectiveness",
+            "question": "How does BM25 compare to dense retrieval models in terms of retrieval effectiveness on standard benchmark datasets?",
+            "search_query": "BM25 vs dense retrieval retrieval effectiveness benchmark datasets"
+          },
+          {
+            "facet": "Efficiency",
+            "question": "What are the computational resource differences between BM25 and dense retrieval during indexing and query time?",
+            "search_query": "BM25 indexing computational cost dense retrieval query time"
+          },
+          {
+            "facet": "Training Requirements",
+            "question": "What training data and computational resources are required to build a dense retrieval model compared to BM25?",
+            "search_query": "dense retrieval training data requirements computational cost BM25"
+          },
+          {
+            "facet": "Domain Adaptability",
+            "question": "How well do BM25 and dense retrieval perform across different domains such as news, biomedical, and legal texts?",
+            "search_query": "BM25 dense retrieval domain performance news biomedical legal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hybrid_001",
+      "method": "llm",
+      "fallback_reason": null,
+      "model": "openai/gpt-oss-20b",
+      "baseline": {
+        "valid": true,
+        "task_count": 1,
+        "task_limit_passed": true,
+        "coverage": 0.75,
+        "aspects": {
+          "bm25": true,
+          "dense": true,
+          "hybrid": true,
+          "tradeoffs": false
+        }
+      },
+      "candidate": {
+        "valid": true,
+        "task_count": 3,
+        "task_limit_passed": true,
+        "coverage": 1.0,
+        "aspects": {
+          "bm25": true,
+          "dense": true,
+          "hybrid": true,
+          "tradeoffs": true
+        }
+      },
+      "latency_ms": 1227.8118040412664,
+      "prompt_tokens": 685,
+      "completion_tokens": 426,
+      "plan": {
+        "tasks": [
+          {
+            "facet": "Performance Comparison",
+            "question": "How does hybrid retrieval performance compare to BM25 and dense retrieval on standard IR benchmark datasets?",
+            "search_query": "hybrid retrieval BM25 dense retrieval benchmark performance comparison"
+          },
+          {
+            "facet": "Use Cases",
+            "question": "In what query or document contexts does hybrid retrieval outperform BM25 or dense retrieval alone?",
+            "search_query": "hybrid retrieval advantage over BM25 dense retrieval query types"
+          },
+          {
+            "facet": "Efficiency and Resource",
+            "question": "What are the computational and resource trade-offs of hybrid retrieval compared to BM25 and dense retrieval?",
+            "search_query": "hybrid retrieval computational cost BM25 dense retrieval comparison"
+          }
+        ]
+      }
+    },
+    {
+      "id": "constrained_001",
+      "method": "llm",
+      "fallback_reason": null,
+      "model": "openai/gpt-oss-20b",
+      "baseline": {
+        "valid": true,
+        "task_count": 1,
+        "task_limit_passed": true,
+        "coverage": 0.6666666666666666,
+        "aspects": {
+          "multilingual": true,
+          "hardware": true,
+          "quality": false
+        }
+      },
+      "candidate": {
+        "valid": true,
+        "task_count": 4,
+        "task_limit_passed": true,
+        "coverage": 1.0,
+        "aspects": {
+          "multilingual": true,
+          "hardware": true,
+          "quality": true
+        }
+      },
+      "latency_ms": 1045.8216001279652,
+      "prompt_tokens": 681,
+      "completion_tokens": 580,
+      "plan": {
+        "tasks": [
+          {
+            "facet": "Model Selection",
+            "question": "Which multilingual embedding models are commonly used for retrieval tasks and are compatible with CPU-only inference?",
+            "search_query": "multilingual embedding models retrieval CPU inference"
+          },
+          {
+            "facet": "Retrieval Effectiveness",
+            "question": "How do these multilingual embedding models perform on standard multilingual retrieval benchmarks in terms of MAP or NDCG?",
+            "search_query": "multilingual retrieval benchmark MAP NDCG embedding models"
+          },
+          {
+            "facet": "Resource Efficiency",
+            "question": "What are the inference latency and memory consumption of these multilingual embedding models when run on CPU-only infrastructure?",
+            "search_query": "embedding model inference latency memory CPU-only multilingual"
+          },
+          {
+            "facet": "Optimization Techniques",
+            "question": "How does model quantization or pruning affect retrieval accuracy and resource usage for multilingual embedding models on CPU?",
+            "search_query": "quantized multilingual embedding model retrieval accuracy CPU"
+          }
+        ]
+      }
+    }
+  ]
+}

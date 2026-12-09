@@ -44,7 +44,7 @@ def test_claim_generator():
 
     request = ClaimRequest(
         question="What does BM25 do?",
-        passage=Passage(source_id="doc_001", text="BM25 ranks documents."),
+        passages=[Passage(source_id="doc_001", text="BM25 ranks documents.")],
     )
 
     result = generator.generate(request)
