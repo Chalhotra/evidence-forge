@@ -2,14 +2,13 @@ import hashlib
 
 import pytest
 
-from evidence_forge.chunker import chunk_document
+from evidence_forge.chunker import chunk_document, split_sentences
 from evidence_forge.schemas import Document
 
 
 @pytest.fixture
 def document():
-    text = "abcdefghijklmnopqrstuvwxyz"
-
+    text = "  BM25 ranks. \n RAG retrieves!\tDoes it work?  Final fragment  "
     return Document(
         document_id="test.md",
         source_path="test.md",
@@ -18,80 +17,59 @@ def document():
     )
 
 
-def test_small_document_produces_single_chunk(document):
-    chunks = chunk_document(
-        document,
-        chunk_size=100,
-        overlap=10,
-    )
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("", []),
+        ("No punctuation", [(0, 14)]),
+        ("One. Two! Three?", [(0, 4), (4, 9), (9, 16)]),
+        ("One.\nTail", [(0, 4), (4, 9)]),
+        ("Value 0.75. Next.", [(0, 11), (11, 17)]),
+        ("Wait... Really?!", [(0, 7), (7, 16)]),
+        ("One.Two", [(0, 7)]),
+    ],
+)
+def test_sentence_spans(text, expected):
+    assert split_sentences(text) == expected
 
-    assert len(chunks) == 1
-    assert chunks[0].text == document.text
+
+def test_chunks_contain_one_sentence_or_final_fragment(document):
+    chunks = chunk_document(document)
+
+    assert [chunk.text for chunk in chunks] == [
+        "BM25 ranks.",
+        "RAG retrieves!",
+        "Does it work?",
+        "Final fragment",
+    ]
 
 
-def test_chunks_preserve_source_attribution(document):
-    chunks = chunk_document(
-        document,
-        chunk_size=10,
-        overlap=3,
-    )
+def test_chunks_preserve_source_attribution_and_offsets(document):
+    chunks = chunk_document(document)
 
     for chunk in chunks:
         assert chunk.document_id == document.document_id
         assert chunk.source_path == document.source_path
-
         assert chunk.text == document.text[chunk.start_char : chunk.end_char]
-
-
-def test_chunk_ids_are_deterministic_and_unique(document):
-    first = chunk_document(
-        document,
-        chunk_size=10,
-        overlap=3,
-    )
-
-    second = chunk_document(
-        document,
-        chunk_size=10,
-        overlap=3,
-    )
-
-    first_ids = [chunk.chunk_id for chunk in first]
-    second_ids = [chunk.chunk_id for chunk in second]
-
-    assert first_ids == second_ids
-    assert len(set(first_ids)) == len(first_ids)
-
-
-@pytest.mark.parametrize(
-    ("chunk_size", "overlap"),
-    [
-        (0, 0),
-        (-1, 0),
-        (10, -1),
-        (10, 10),
-        (10, 11),
-    ],
-)
-def test_invalid_chunk_configuration(
-    document,
-    chunk_size,
-    overlap,
-):
-    with pytest.raises(ValueError):
-        chunk_document(
-            document,
-            chunk_size=chunk_size,
-            overlap=overlap,
+        assert chunk.chunk_id == (
+            f"{document.document_id}:{chunk.start_char}:{chunk.end_char}"
         )
 
 
-def test_no_redundant_trailing_chunk(document):
-    chunks = chunk_document(
-        document,
-        chunk_size=10,
-        overlap=2,
-    )
+def test_chunk_ids_are_deterministic_and_unique(document):
+    first = chunk_document(document)
+    second = chunk_document(document)
 
-    assert len(chunks) == 3
-    assert chunks[-1].end_char == len(document.text)
+    first_ids = [chunk.chunk_id for chunk in first]
+    assert first_ids == [chunk.chunk_id for chunk in second]
+    assert len(set(first_ids)) == len(first_ids)
+
+
+def test_trailing_whitespace_does_not_produce_chunk(document):
+    document = document.model_copy(update={"text": "  One. \n\t "})
+
+    chunks = chunk_document(document)
+
+    assert len(chunks) == 1
+    assert chunks[0].text == "One."
+    assert (chunks[0].start_char, chunks[0].end_char) == (2, 6)
