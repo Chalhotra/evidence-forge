@@ -1,7 +1,7 @@
 # 🐶 bhali shing :yum:
-import bm25s
-
 from typing import Protocol
+
+import bm25s
 
 from evidence_forge.schemas import Chunk, Passage
 from evidence_forge.tokenization import tokenize
@@ -25,7 +25,8 @@ class StaticRetriever:
         limit: int,
     ) -> list[Passage]:
         return self.passages[:limit]
-    
+
+
 class BM25Retriever:
     def __init__(self, chunks: list[Chunk]):
         self._chunks: list[Chunk] = []
@@ -41,9 +42,7 @@ class BM25Retriever:
             tokenized_corpus.append(tokens)
 
         if not tokenized_corpus:
-            raise ValueError(
-                "Cannot build a BM25 index without searchable chunks."
-            )
+            raise ValueError("Cannot build a BM25 index without searchable chunks.")
 
         self._index = bm25s.BM25(
             method="lucene",

@@ -1,17 +1,12 @@
 from pathlib import Path
 
-from evidence_forge.retriever import BM25Retriever
 from evidence_forge.chunker import chunk_document
 from evidence_forge.ingestion import load_documents
-
+from evidence_forge.retriever import BM25Retriever
 
 documents = load_documents(Path("corpus/"))
 
-chunks = [
-    chunk
-    for document in documents
-    for chunk in chunk_document(document)
-]
+chunks = [chunk for document in documents for chunk in chunk_document(document)]
 
 retriever = BM25Retriever(chunks)
 

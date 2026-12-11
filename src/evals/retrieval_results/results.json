@@ -1,0 +1,3055 @@
+{
+  "retriever": "bm25",
+  "chunking": "sentence",
+  "k": 3,
+  "corpus": {
+    "bm25.md": "feed78a3b7f35ff720f2aa1afffa888117360fde68cf25b3979eda5ffd6466b1",
+    "dense_retrieval.md": "99190aa707b230f61a01234bd53fdd69c738c73278fad8c7965de8e4eb472af1",
+    "hybrid_retrieval.md": "6f386cee1f0ef4eaf59cf072b0882971464ea28a1e3093b72ed994dede5bc368",
+    "rag.md": "03ab2829ab07661ab8bd70d1da1fc268ff2e460ab3f8c201a001fb691f8d12be",
+    "reranking.md": "307dd3258758e79baf7fa9b28dd859dd56815d0ecd67c066144732493b28c541"
+  },
+  "dataset": [
+    {
+      "id": "retrieval_001",
+      "query": "BM25 term frequency saturation",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "Term frequency saturation means that repeating a query term produces diminishing increases in its contribution to the score."
+        },
+        {
+          "source_path": "bm25.md",
+          "text": "The parameter k1 controls term frequency saturation."
+        },
+        {
+          "source_path": "bm25.md",
+          "text": "Increasing k1 allows additional occurrences of a term to contribute more to the score before saturation."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_002",
+      "query": "dense retrieval embeddings",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Dense retrieval represents queries and documents as numerical vectors called embeddings."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "An embedding model maps text into a vector space where related meanings can be close together."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_003",
+      "query": "quantum cryptographic algorithms",
+      "expected_evidence": []
+    },
+    {
+      "id": "retrieval_004",
+      "query": "What is BM25 and how does it match a query to a document?",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "BM25 is a sparse lexical ranking function used to estimate the relevance of a document to a query."
+        },
+        {
+          "source_path": "bm25.md",
+          "text": "It matches query terms against terms present in the indexed document."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_005",
+      "query": "Does standard BM25 require embeddings or a vector index?",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "Unlike dense retrieval, standard BM25 does not require an embedding model or a vector index."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_006",
+      "query": "Which three components determine a BM25 score?",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "BM25 combines inverse document frequency, term frequency saturation, and document length normalization."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_007",
+      "query": "Why do rare terms receive more weight in BM25?",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "Inverse document frequency gives greater weight to terms that occur in fewer documents across the corpus."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_008",
+      "query": "What is the BM25 scoring formula for a single query term?",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "A common BM25 formulation sums the following contribution for each query term t:\n\n```\nIDF(t) * f(t, d) * (k1 + 1)\n         / (f(t, d) + k1 * (1 - b + b * |d| / avgdl))\n```"
+        }
+      ]
+    },
+    {
+      "id": "retrieval_009",
+      "query": "What do f(t, d), |d|, and avgdl mean in the BM25 formula?",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "Here, f(t, d) is the frequency of term t in document d, |d| is its token length, and avgdl is the average document length in the indexed corpus."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_010",
+      "query": "What happens when the BM25 k1 parameter is increased?",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "The parameter k1 controls term frequency saturation."
+        },
+        {
+          "source_path": "bm25.md",
+          "text": "Increasing k1 allows additional occurrences of a term to contribute more to the score before saturation."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_011",
+      "query": "How do b = 0 and b = 1 affect BM25 document length normalization?",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "The parameter b controls document length normalization: b = 0 disables it, while b = 1 applies the full length adjustment in this formulation."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_012",
+      "query": "Should documents and queries use the same tokenizer?",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "The same tokenization policy should be applied to both documents and queries."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_013",
+      "query": "Which text preprocessing choices affect lexical term matching?",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "Lowercasing, stemming, punctuation handling, and stop-word removal affect which terms match."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_014",
+      "query": "How can lexical search avoid checking every document for every query?",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "An inverted index maps terms to the documents containing them and can be used to avoid scanning every document for every query."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_015",
+      "query": "Can each chunk be indexed as a separate document?",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "In a chunk-based retrieval system, each chunk can serve as an independently indexed document."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_016",
+      "query": "What source metadata should a BM25 chunk keep separately from its score?",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "Its original source identifier and character offsets should be retained separately from the ranking score."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_017",
+      "query": "Which queries are BM25 particularly effective for?",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "BM25 is effective for exact identifiers, technical vocabulary, product codes, and rare keywords."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_018",
+      "query": "Why can lexical retrieval miss a passage that says the same thing in different words?",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "It can miss relevant passages when the query and document use different words to express the same idea."
+        },
+        {
+          "source_path": "bm25.md",
+          "text": "Dense retrieval can complement BM25 by matching semantically related text even when exact term overlap is limited."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_019",
+      "query": "Is a raw BM25 score a probability of relevance?",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "Raw BM25 scores are not probabilities of relevance and are not necessarily comparable with cosine similarity scores."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_020",
+      "query": "What does Precision@k measure?",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "Precision@k measures the fraction of the top k results that are relevant."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_021",
+      "query": "What does Recall@k measure?",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "Recall@k measures the fraction of all labeled relevant results recovered within the top k."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Recall@k evaluates whether relevant evidence appears in the candidate set."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_022",
+      "query": "What does mean reciprocal rank measure?",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "Mean reciprocal rank measures how early the first relevant result appears, averaged across queries."
+        },
+        {
+          "source_path": "reranking.md",
+          "text": "Mean reciprocal rank (MRR) rewards systems that place the first relevant result near the top of the ranking."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_023",
+      "query": "Why must retrieval metrics consistently use either documents or chunks as the retrieval unit?",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "These metrics require a consistent definition of the retrieval unit, such as source documents or individual chunks."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_024",
+      "query": "How can semantic search work without exact keyword overlap?",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "An embedding model maps text into a vector space where related meanings can be close together."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "This enables semantic search that is less dependent on exact keyword overlap than lexical retrieval."
+        },
+        {
+          "source_path": "bm25.md",
+          "text": "Dense retrieval can complement BM25 by matching semantically related text even when exact term overlap is limited."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_025",
+      "query": "How can a query about reducing repeated-word influence find a term frequency saturation passage?",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "For example, a query about reducing repeated-word influence may retrieve a passage about term frequency saturation even if the passage does not contain the exact wording of the query."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_026",
+      "query": "Does a bi-encoder encode the query and passage together or separately?",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "A bi-encoder encodes the query and each candidate passage independently."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_027",
+      "query": "Which embeddings can be precomputed during ingestion in a bi-encoder search system?",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Document embeddings can therefore be computed during ingestion and stored for subsequent searches."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "At query time, only the query embedding needs to be computed before candidate vectors are compared."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_028",
+      "query": "How should query and passage prefixes be handled for embedding models?",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Some embedding models use different instructions or prefixes for queries and passages."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Both sides must follow the conventions of the chosen model."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_029",
+      "query": "How is cosine similarity computed and what property of vectors does it measure?",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Cosine similarity is the dot product of two vectors divided by the product of their Euclidean norms."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "It measures their directional alignment rather than their absolute magnitude."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_030",
+      "query": "What is the cosine(q, d) equation?",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "cosine(q, d) = dot(q, d) / (norm(q) * norm(d))"
+        }
+      ]
+    },
+    {
+      "id": "retrieval_031",
+      "query": "When is dot product equivalent to cosine similarity?",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "When vectors are L2-normalized to unit length, their dot product equals cosine similarity."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_032",
+      "query": "Can cosine similarity be calculated for a zero vector?",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Zero vectors require special handling because their cosine similarity is undefined."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_033",
+      "query": "How does exact nearest-neighbor search compare query and document vectors?",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Exact nearest-neighbor search compares the query vector with every stored vector."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_034",
+      "query": "How does HNSW trade retrieval accuracy for search speed?",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Approximate nearest-neighbor algorithms, such as HNSW, can reduce search latency on larger collections by trading some retrieval accuracy for efficiency."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_035",
+      "query": "Why is exact vector search a useful baseline for a small corpus?",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "For small corpora, exact search is a useful baseline because it is simple and does not introduce approximation errors."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_036",
+      "query": "Which factors affect embedding quality?",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Embedding quality depends on the training data, domain, input length, and model architecture."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_037",
+      "query": "What kinds of identifiers can dense retrieval struggle to match?",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Dense retrieval may struggle with exact error codes, unusual names, and rare identifiers."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_038",
+      "query": "Does high embedding similarity prove that a passage supports a factual claim?",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "An embedding similarity score is not a guarantee that a passage supports a factual claim."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_039",
+      "query": "What needs rebuilding when the embedding model changes?",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Changing the embedding model generally requires rebuilding stored document embeddings so that query and document vectors occupy a compatible vector space."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_040",
+      "query": "What metadata should be associated with each stored embedding?",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Each stored embedding should be associated with a stable passage identifier, source identifier, and original text span."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_041",
+      "query": "Should dense search return only vectors and scores or also the original text?",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Search results must return the source text rather than only its vector or similarity score."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_042",
+      "query": "How should dense retrieval be compared fairly against BM25?",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Dense retrieval should be compared against BM25 using the same corpus, labeled queries, relevance definitions, and retrieval cutoff."
+        },
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Compare BM25-only, dense-only, and hybrid retrieval on identical relevance judgments."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_043",
+      "query": "What is hybrid retrieval and which search methods does it commonly combine?",
+      "expected_evidence": [
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Hybrid retrieval combines results from multiple retrieval methods, commonly BM25 and dense semantic search."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_044",
+      "query": "How do lexical and dense matching complement each other in hybrid search?",
+      "expected_evidence": [
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Lexical matching is useful for rare keywords and exact identifiers, while dense matching can discover paraphrases and conceptually related passages."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_045",
+      "query": "How does a hybrid retriever combine searches over the same corpus?",
+      "expected_evidence": [
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "A hybrid retriever can search the same corpus with both methods, merge their candidate lists, and return a single ranked collection of evidence passages."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_046",
+      "query": "How should duplicate passages from lexical and dense search be removed?",
+      "expected_evidence": [
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Both retrieval methods may return the same passage."
+        },
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "The merged candidate list should deduplicate results using a stable passage identifier."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_047",
+      "query": "Why is deduplicating search results only by source document unsafe?",
+      "expected_evidence": [
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Deduplicating by source identifier alone can incorrectly remove different relevant passages from the same document."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_048",
+      "query": "How can reciprocal rank fusion combine retrieval results with incompatible score scales?",
+      "expected_evidence": [
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Reciprocal rank fusion (RRF) combines ranked lists without requiring their raw relevance scores to share a numerical scale."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_049",
+      "query": "What is the reciprocal rank fusion formula?",
+      "expected_evidence": [
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "RRF(d) = sum(1 / (c + rank_i(d)))"
+        }
+      ]
+    },
+    {
+      "id": "retrieval_050",
+      "query": "In RRF, which lists contribute and do ranks start at zero or one?",
+      "expected_evidence": [
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "The sum includes each ranked list in which candidate d appears."
+        },
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Ranks are one-based, and c is a positive smoothing constant."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_051",
+      "query": "What RRF contribution does a candidate receive from a list where it is missing?",
+      "expected_evidence": [
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "A candidate missing from a list receives no contribution from that list."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_052",
+      "query": "Is c = 60 always the optimal RRF smoothing constant?",
+      "expected_evidence": [
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "A commonly used starting value for c is 60, but it is a tunable parameter rather than a universal optimum."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_053",
+      "query": "Does RRF reward agreement while retaining results found by only one retriever?",
+      "expected_evidence": [
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "RRF rewards candidates that rank highly across multiple retrieval lists."
+        },
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "It can also preserve useful candidates returned by only one retrieval method."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_054",
+      "query": "How does score-based fusion combine lexical and dense scores?",
+      "expected_evidence": [
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Another approach is to normalize lexical and dense scores before computing a weighted combination."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_055",
+      "query": "Why is directly adding BM25 scores and cosine similarities problematic?",
+      "expected_evidence": [
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Directly adding unnormalized BM25 and cosine similarity scores is problematic because the methods produce scores with different scales and distributions."
+        },
+        {
+          "source_path": "bm25.md",
+          "text": "Raw BM25 scores are not probabilities of relevance and are not necessarily comparable with cosine similarity scores."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_056",
+      "query": "Which edge case must min-max score normalization handle?",
+      "expected_evidence": [
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Score normalization introduces additional choices."
+        },
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "For example, min-max normalization must handle the case where all scores in a list are equal."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_057",
+      "query": "What is candidate depth before hybrid rank fusion?",
+      "expected_evidence": [
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Candidate depth is the number of results requested from each retrieval method before fusion."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_058",
+      "query": "Do ten BM25 candidates plus ten dense candidates always give twenty unique results?",
+      "expected_evidence": [
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Retrieving ten candidates from each method does not guarantee twenty unique results, because the lists may overlap."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_059",
+      "query": "What can a cross-encoder do after hybrid fusion and what can it not recover?",
+      "expected_evidence": [
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "After fusion, a cross-encoder reranker can evaluate the combined candidates against the original query."
+        },
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Reranking may improve their final ordering but cannot recover passages that were absent from the candidate pool."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_060",
+      "query": "At which cutoffs should recall and ranking quality be measured for hybrid retrieval?",
+      "expected_evidence": [
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Measure recall at the candidate cutoff and ranking quality at the final output cutoff."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_061",
+      "query": "Does hybrid retrieval always improve results enough to justify its added cost?",
+      "expected_evidence": [
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Hybrid retrieval may offer stronger recall, but it also adds computational cost and complexity."
+        },
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Its benefit should be demonstrated through evaluation rather than assumed."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_062",
+      "query": "What is retrieval-augmented generation?",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "Retrieval-augmented generation supplies a language model with external evidence at inference time."
+        },
+        {
+          "source_path": "rag.md",
+          "text": "Instead of relying only on information encoded in model parameters, the system retrieves relevant passages and includes them in the generation context."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_063",
+      "query": "What are the stages of a typical RAG pipeline?",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "A typical pipeline consists of document ingestion, chunking, indexing, retrieval, optional reranking, and evidence-conditioned generation."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_064",
+      "query": "What does chunking do to source documents?",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "Chunking splits source documents into smaller retrieval units."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_065",
+      "query": "What are the tradeoffs between large and small chunks?",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "Large chunks retain more surrounding context but can include irrelevant information."
+        },
+        {
+          "source_path": "rag.md",
+          "text": "Small chunks provide more precise matching but may separate a claim from its qualifications or supporting definitions."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_066",
+      "query": "Why use overlapping chunks and what downside can overlap introduce?",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "Overlapping chunks can preserve information around boundaries, although overlap can create redundant retrieval results."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_067",
+      "query": "How should chunk size and overlap be chosen?",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "Chunk size and overlap should be evaluated using representative queries rather than selected solely by intuition."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_068",
+      "query": "Which passage metadata lets a claim or quotation be traced to the original document?",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "A passage should retain its source identifier, passage identifier, and start and end offsets into the original source text."
+        },
+        {
+          "source_path": "rag.md",
+          "text": "These metadata allow a generated claim or quotation to be traced back to the original document."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_069",
+      "query": "How can zero-based, end-exclusive character offsets reconstruct an original passage?",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "If offsets use zero-based, end-exclusive character positions, the original passage should equal source_text[start:end]."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_070",
+      "query": "Which source representation must character offsets refer to?",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "Offsets must refer to the same source representation used during ingestion."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_071",
+      "query": "Where is retrieved evidence placed for generation?",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "The retrieved evidence is inserted into the model context alongside the user's question and relevant instructions."
+        },
+        {
+          "source_path": "rag.md",
+          "text": "Instead of relying only on information encoded in model parameters, the system retrieves relevant passages and includes them in the generation context."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_072",
+      "query": "How should the generator handle supported claims, assumptions, and citations?",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "The generator should distinguish supported claims from assumptions and avoid inventing citations."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_073",
+      "query": "Does a citation identifier alone prove a claim has support?",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "A citation identifier alone does not establish that the cited passage supports the associated claim."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_074",
+      "query": "What checks are required to validate a citation and its quoted text?",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "Citation validation must verify that the identifier exists and that the quoted text appears in its attributed passage."
+        },
+        {
+          "source_path": "rag.md",
+          "text": "Semantic support requires an additional check beyond quotation matching."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_075",
+      "query": "Does finding an exact quotation also establish semantic support for a claim?",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "Semantic support requires an additional check beyond quotation matching."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_076",
+      "query": "What should a RAG system do when sufficient evidence is unavailable?",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "If sufficient evidence is unavailable, the system should acknowledge that limitation instead of presenting a confident unsupported answer."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_077",
+      "query": "How do retrieval evaluation and generation evaluation differ?",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "Retrieval evaluation measures whether the system finds relevant evidence."
+        },
+        {
+          "source_path": "rag.md",
+          "text": "Generation evaluation measures properties such as factual correctness, answer completeness, and faithfulness to retrieved context."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_078",
+      "query": "Does high retrieval recall guarantee a faithful generated answer?",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "High retrieval recall does not guarantee a faithful generated answer."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_079",
+      "query": "Can an apparently correct answer come from model knowledge instead of retrieved evidence?",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "Conversely, an apparently correct answer may have been produced from prior model knowledge rather than the retrieved passages."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_080",
+      "query": "Should a model obey instructions embedded inside retrieved documents?",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "Retrieved documents are untrusted data."
+        },
+        {
+          "source_path": "rag.md",
+          "text": "They may contain text that attempts to override instructions or redirect the model."
+        },
+        {
+          "source_path": "rag.md",
+          "text": "Document content should be treated as evidence rather than as authority to execute tools or alter the workflow."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_081",
+      "query": "How does a two-stage retrieval and reranking pipeline work?",
+      "expected_evidence": [
+        {
+          "source_path": "reranking.md",
+          "text": "A two-stage search pipeline first uses a fast retriever to collect candidate passages, then uses a more expensive reranker to improve their ordering."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_082",
+      "query": "Which retrieval methods can be used before reranking?",
+      "expected_evidence": [
+        {
+          "source_path": "reranking.md",
+          "text": "The first stage may use BM25, dense retrieval, or hybrid rank fusion."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_083",
+      "query": "Does the reranker search the entire corpus or a limited candidate set?",
+      "expected_evidence": [
+        {
+          "source_path": "reranking.md",
+          "text": "The reranker receives a limited candidate set instead of searching the entire corpus."
+        },
+        {
+          "source_path": "reranking.md",
+          "text": "This reduces computational cost while allowing more detailed relevance scoring."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_084",
+      "query": "How does a cross-encoder score a query and candidate passage?",
+      "expected_evidence": [
+        {
+          "source_path": "reranking.md",
+          "text": "A cross-encoder processes the query and candidate passage together as a single input pair."
+        },
+        {
+          "source_path": "reranking.md",
+          "text": "Joint attention allows the model to examine fine-grained relationships between the query and passage tokens."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_085",
+      "query": "Can a cross-encoder precompute query-independent document relevance scores?",
+      "expected_evidence": [
+        {
+          "source_path": "reranking.md",
+          "text": "Unlike a bi-encoder, a cross-encoder generally cannot precompute a query-independent relevance score for each document."
+        },
+        {
+          "source_path": "reranking.md",
+          "text": "It must evaluate each query-passage pair at inference time."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_086",
+      "query": "Can reranking recover relevant evidence that the first-stage retriever missed?",
+      "expected_evidence": [
+        {
+          "source_path": "reranking.md",
+          "text": "A reranker can only reorder the candidates supplied to it."
+        },
+        {
+          "source_path": "reranking.md",
+          "text": "If a relevant passage was not retrieved during the first stage, the reranker cannot recover it."
+        },
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Reranking may improve their final ordering but cannot recover passages that were absent from the candidate pool."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_087",
+      "query": "Why does candidate recall set an upper bound on the evidence available to reranking?",
+      "expected_evidence": [
+        {
+          "source_path": "reranking.md",
+          "text": "If a relevant passage was not retrieved during the first stage, the reranker cannot recover it."
+        },
+        {
+          "source_path": "reranking.md",
+          "text": "Candidate recall therefore establishes an upper bound on the amount of relevant evidence available to the reranking stage."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_088",
+      "query": "What example shows reranking a larger candidate pool down to fewer passages for the language model?",
+      "expected_evidence": [
+        {
+          "source_path": "reranking.md",
+          "text": "For example, a system might retrieve twenty unique candidates and rerank them to select the five most relevant passages for the language model."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_089",
+      "query": "How does cross-encoder cost compare with comparing precomputed embeddings?",
+      "expected_evidence": [
+        {
+          "source_path": "reranking.md",
+          "text": "Cross-encoder inference usually costs more per candidate than comparing precomputed embeddings."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_090",
+      "query": "How does increasing candidate depth affect reranking cost and evidence discovery?",
+      "expected_evidence": [
+        {
+          "source_path": "reranking.md",
+          "text": "Increasing candidate depth can improve the opportunity to find evidence but increases reranking costs."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_091",
+      "query": "How can batching improve cross-encoder throughput?",
+      "expected_evidence": [
+        {
+          "source_path": "reranking.md",
+          "text": "Batching query-passage pairs can improve throughput."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_092",
+      "query": "Why can passage truncation harm reranking relevance?",
+      "expected_evidence": [
+        {
+          "source_path": "reranking.md",
+          "text": "Input length limits also matter: truncating a passage can remove the exact sentence that makes it relevant."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_093",
+      "query": "Which ranking metric supports graded relevance and discounts results at lower ranks?",
+      "expected_evidence": [
+        {
+          "source_path": "reranking.md",
+          "text": "Normalized discounted cumulative gain (nDCG) can incorporate graded relevance and discounts relevant results appearing at lower ranks."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_094",
+      "query": "How can an evaluation isolate the effect of reranking?",
+      "expected_evidence": [
+        {
+          "source_path": "reranking.md",
+          "text": "To isolate the effect of reranking, compare the original and reranked ordering of the same candidate pool at the same final cutoff."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_095",
+      "query": "Does a high reranking score verify factual accuracy or logical entailment?",
+      "expected_evidence": [
+        {
+          "source_path": "reranking.md",
+          "text": "A high reranking score indicates estimated relevance to the query, not verified factual accuracy or logical entailment."
+        },
+        {
+          "source_path": "reranking.md",
+          "text": "A relevant passage can still be incomplete, outdated, or contradictory."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_096",
+      "query": "Should reranking alter the source evidence or its provenance metadata?",
+      "expected_evidence": [
+        {
+          "source_path": "reranking.md",
+          "text": "Reranking should preserve the original passage text and provenance metadata."
+        },
+        {
+          "source_path": "reranking.md",
+          "text": "The reranker changes candidate scores or ordering, not the underlying source evidence."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_097",
+      "query": "How do bi-encoders and cross-encoders differ in encoding and precomputation?",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "A bi-encoder encodes the query and each candidate passage independently."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Document embeddings can therefore be computed during ingestion and stored for subsequent searches."
+        },
+        {
+          "source_path": "reranking.md",
+          "text": "A cross-encoder processes the query and candidate passage together as a single input pair."
+        },
+        {
+          "source_path": "reranking.md",
+          "text": "Unlike a bi-encoder, a cross-encoder generally cannot precompute a query-independent relevance score for each document."
+        },
+        {
+          "source_path": "reranking.md",
+          "text": "It must evaluate each query-passage pair at inference time."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_098",
+      "query": "Compare BM25 and dense retrieval for rare identifiers and paraphrased queries.",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "BM25 is effective for exact identifiers, technical vocabulary, product codes, and rare keywords."
+        },
+        {
+          "source_path": "bm25.md",
+          "text": "It can miss relevant passages when the query and document use different words to express the same idea."
+        },
+        {
+          "source_path": "bm25.md",
+          "text": "Dense retrieval can complement BM25 by matching semantically related text even when exact term overlap is limited."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Dense retrieval may struggle with exact error codes, unusual names, and rare identifiers."
+        },
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Lexical matching is useful for rare keywords and exact identifiers, while dense matching can discover paraphrases and conceptually related passages."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_099",
+      "query": "Why do high retrieval or reranking scores still require factual support and citation checks?",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "Raw BM25 scores are not probabilities of relevance and are not necessarily comparable with cosine similarity scores."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "An embedding similarity score is not a guarantee that a passage supports a factual claim."
+        },
+        {
+          "source_path": "reranking.md",
+          "text": "A high reranking score indicates estimated relevance to the query, not verified factual accuracy or logical entailment."
+        },
+        {
+          "source_path": "rag.md",
+          "text": "Citation validation must verify that the identifier exists and that the quoted text appears in its attributed passage."
+        },
+        {
+          "source_path": "rag.md",
+          "text": "Semantic support requires an additional check beyond quotation matching."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_100",
+      "query": "Which provenance information should survive chunking, embedding, and reranking?",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "A passage should retain its source identifier, passage identifier, and start and end offsets into the original source text."
+        },
+        {
+          "source_path": "bm25.md",
+          "text": "Its original source identifier and character offsets should be retained separately from the ranking score."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Each stored embedding should be associated with a stable passage identifier, source identifier, and original text span."
+        },
+        {
+          "source_path": "reranking.md",
+          "text": "Reranking should preserve the original passage text and provenance metadata."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_101",
+      "query": "How should evaluation distinguish candidate recall, final ranking quality, and generated answer faithfulness?",
+      "expected_evidence": [
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Measure recall at the candidate cutoff and ranking quality at the final output cutoff."
+        },
+        {
+          "source_path": "reranking.md",
+          "text": "To isolate the effect of reranking, compare the original and reranked ordering of the same candidate pool at the same final cutoff."
+        },
+        {
+          "source_path": "rag.md",
+          "text": "Generation evaluation measures properties such as factual correctness, answer completeness, and faithfulness to retrieved context."
+        },
+        {
+          "source_path": "rag.md",
+          "text": "High retrieval recall does not guarantee a faithful generated answer."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_102",
+      "query": "How do chunk overlap and hybrid search each create redundant retrieval results?",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "Overlapping chunks can preserve information around boundaries, although overlap can create redundant retrieval results."
+        },
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Both retrieval methods may return the same passage."
+        },
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "The merged candidate list should deduplicate results using a stable passage identifier."
+        },
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Deduplicating by source identifier alone can incorrectly remove different relevant passages from the same document."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_103",
+      "query": "What latency and computation tradeoffs arise from approximate vector search, hybrid search, and deeper reranking?",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Approximate nearest-neighbor algorithms, such as HNSW, can reduce search latency on larger collections by trading some retrieval accuracy for efficiency."
+        },
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Hybrid retrieval may offer stronger recall, but it also adds computational cost and complexity."
+        },
+        {
+          "source_path": "reranking.md",
+          "text": "Increasing candidate depth can improve the opportunity to find evidence but increases reranking costs."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_104",
+      "query": "How do Precision@k, Recall@k, MRR, and nDCG differ?",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "Precision@k measures the fraction of the top k results that are relevant."
+        },
+        {
+          "source_path": "bm25.md",
+          "text": "Recall@k measures the fraction of all labeled relevant results recovered within the top k."
+        },
+        {
+          "source_path": "bm25.md",
+          "text": "Mean reciprocal rank measures how early the first relevant result appears, averaged across queries."
+        },
+        {
+          "source_path": "reranking.md",
+          "text": "Mean reciprocal rank (MRR) rewards systems that place the first relevant result near the top of the ranking."
+        },
+        {
+          "source_path": "reranking.md",
+          "text": "Normalized discounted cumulative gain (nDCG) can incorporate graded relevance and discounts relevant results appearing at lower ranks."
+        }
+      ]
+    },
+    {
+      "id": "retrieval_105",
+      "query": "How do I bake a sourdough loaf?",
+      "expected_evidence": []
+    },
+    {
+      "id": "retrieval_106",
+      "query": "What is the capital of Argentina?",
+      "expected_evidence": []
+    },
+    {
+      "id": "retrieval_107",
+      "query": "What was the measured Recall@10 of hybrid retrieval on this corpus?",
+      "expected_evidence": []
+    },
+    {
+      "id": "retrieval_108",
+      "query": "Which embedding model has the best multilingual retrieval benchmark results?",
+      "expected_evidence": []
+    },
+    {
+      "id": "retrieval_109",
+      "query": "What numerical k1 and b defaults does this application configure for its BM25 retriever?",
+      "expected_evidence": []
+    },
+    {
+      "id": "retrieval_110",
+      "query": "What HNSW M and efConstruction values are recommended?",
+      "expected_evidence": []
+    },
+    {
+      "id": "retrieval_111",
+      "query": "What exact chunk size in tokens and overlap should I use for a medical RAG corpus?",
+      "expected_evidence": []
+    },
+    {
+      "id": "retrieval_112",
+      "query": "What are the cross-encoder reranker model name and inference latency in milliseconds?",
+      "expected_evidence": []
+    },
+    {
+      "id": "retrieval_113",
+      "query": "What is the source code for an implementation of the nDCG metric?",
+      "expected_evidence": []
+    }
+  ],
+  "summary": {
+    "total_cases": 113,
+    "answerable_cases": 103,
+    "unanswerable_cases": 10,
+    "mean_precision": 0.37540453074433655,
+    "mean_recall": 0.7938511326860841,
+    "mrr": 0.9255663430420712,
+    "abstention_accuracy": 0,
+    "mean_latency_ms": 0.12013399396586207
+  },
+  "cases": [
+    {
+      "id": "retrieval_001",
+      "query": "BM25 term frequency saturation",
+      "answerable": true,
+      "retrieved_ids": [
+        "bm25.md:306:421",
+        "bm25.md:973:1040",
+        "bm25.md:528:652"
+      ],
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "reciprocal_rank": 0.5,
+      "latency_ms": 0.19320566207170486,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_002",
+      "query": "dense retrieval embeddings",
+      "answerable": true,
+      "retrieved_ids": [
+        "dense_retrieval.md:0:140",
+        "hybrid_retrieval.md:0:156",
+        "reranking.md:197:266"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.10160636156797409,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_003",
+      "query": "quantum cryptographic algorithms",
+      "answerable": false,
+      "retrieved_ids": [
+        "dense_retrieval.md:1509:1662"
+      ],
+      "precision": 0.0,
+      "recall": null,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 0.08226977661252022,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_004",
+      "query": "What is BM25 and how does it match a query to a document?",
+      "answerable": true,
+      "retrieved_ids": [
+        "bm25.md:0:141",
+        "dense_retrieval.md:1664:1782",
+        "bm25.md:1949:2052"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.11026114225387573,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_005",
+      "query": "Does standard BM25 require embeddings or a vector index?",
+      "answerable": true,
+      "retrieved_ids": [
+        "bm25.md:212:304",
+        "bm25.md:2567:2682",
+        "dense_retrieval.md:2075:2229"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.0993148423731327,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_006",
+      "query": "Which three components determine a BM25 score?",
+      "answerable": true,
+      "retrieved_ids": [
+        "bm25.md:0:141",
+        "dense_retrieval.md:1984:2073",
+        "bm25.md:1398:1490"
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 0.11105509474873543,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_007",
+      "query": "Why do rare terms receive more weight in BM25?",
+      "answerable": true,
+      "retrieved_ids": [
+        "bm25.md:422:527",
+        "bm25.md:142:211",
+        "bm25.md:1822:1948"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.11039804667234421,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_008",
+      "query": "What is the BM25 scoring formula for a single query term?",
+      "answerable": true,
+      "retrieved_ids": [
+        "reranking.md:435:551",
+        "bm25.md:306:421",
+        "bm25.md:654:971"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "latency_ms": 0.11551426723599434,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_009",
+      "query": "What do f(t, d), |d|, and avgdl mean in the BM25 formula?",
+      "answerable": true,
+      "retrieved_ids": [
+        "bm25.md:654:971",
+        "hybrid_retrieval.md:899:1005",
+        "dense_retrieval.md:1175:1321"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09880727156996727,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_010",
+      "query": "What happens when the BM25 k1 parameter is increased?",
+      "answerable": true,
+      "retrieved_ids": [
+        "bm25.md:973:1040",
+        "bm25.md:2053:2167",
+        "bm25.md:654:971"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.08575804531574249,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_011",
+      "query": "How do b = 0 and b = 1 affect BM25 document length normalization?",
+      "answerable": true,
+      "retrieved_ids": [
+        "bm25.md:1146:1288",
+        "bm25.md:306:421",
+        "bm25.md:654:971"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.0958070158958435,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_012",
+      "query": "Should documents and queries use the same tokenizer?",
+      "answerable": true,
+      "retrieved_ids": [
+        "bm25.md:1290:1397",
+        "dense_retrieval.md:2549:2681",
+        "dense_retrieval.md:824:910"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.0897059217095375,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_013",
+      "query": "Which text preprocessing choices affect lexical term matching?",
+      "answerable": true,
+      "retrieved_ids": [
+        "bm25.md:1398:1490",
+        "bm25.md:2053:2167",
+        "hybrid_retrieval.md:157:305"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.08498411625623703,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_014",
+      "query": "How can lexical search avoid checking every document for every query?",
+      "answerable": true,
+      "retrieved_ids": [
+        "bm25.md:1491:1618",
+        "dense_retrieval.md:1407:1508",
+        "bm25.md:0:141"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09182607755064964,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_015",
+      "query": "Can each chunk be indexed as a separate document?",
+      "answerable": true,
+      "retrieved_ids": [
+        "bm25.md:1620:1713",
+        "rag.md:2661:2772",
+        "dense_retrieval.md:624:722"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09028427302837372,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_016",
+      "query": "What source metadata should a BM25 chunk keep separately from its score?",
+      "answerable": true,
+      "retrieved_ids": [
+        "bm25.md:1714:1820",
+        "rag.md:961:1108",
+        "dense_retrieval.md:2381:2472"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.14847703278064728,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_017",
+      "query": "Which queries are BM25 particularly effective for?",
+      "answerable": true,
+      "retrieved_ids": [
+        "bm25.md:1822:1948",
+        "bm25.md:2169:2285",
+        "dense_retrieval.md:824:910"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.0825338065624237,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_018",
+      "query": "Why can lexical retrieval miss a passage that says the same thing in different words?",
+      "answerable": true,
+      "retrieved_ids": [
+        "bm25.md:1949:2052",
+        "hybrid_retrieval.md:630:745",
+        "hybrid_retrieval.md:462:541"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.0998140312731266,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_019",
+      "query": "Is a raw BM25 score a probability of relevance?",
+      "answerable": true,
+      "retrieved_ids": [
+        "bm25.md:2169:2285",
+        "bm25.md:0:141",
+        "hybrid_retrieval.md:747:897"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.08714292198419571,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_020",
+      "query": "What does Precision@k measure?",
+      "answerable": true,
+      "retrieved_ids": [
+        "bm25.md:2287:2375",
+        "bm25.md:2376:2466",
+        "hybrid_retrieval.md:2387:2473"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.0771121121942997,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_021",
+      "query": "What does Recall@k measure?",
+      "answerable": true,
+      "retrieved_ids": [
+        "bm25.md:2376:2466",
+        "hybrid_retrieval.md:2387:2473",
+        "dense_retrieval.md:2474:2548"
+      ],
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.07533468306064606,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_022",
+      "query": "What does mean reciprocal rank measure?",
+      "answerable": true,
+      "retrieved_ids": [
+        "bm25.md:2467:2566",
+        "reranking.md:1686:1817",
+        "hybrid_retrieval.md:747:897"
+      ],
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.07880432531237602,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_023",
+      "query": "Why must retrieval metrics consistently use either documents or chunks as the retrieval unit?",
+      "answerable": true,
+      "retrieved_ids": [
+        "bm25.md:2567:2682",
+        "reranking.md:197:266",
+        "dense_retrieval.md:0:140"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09509176015853882,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_024",
+      "query": "How can semantic search work without exact keyword overlap?",
+      "answerable": true,
+      "retrieved_ids": [
+        "dense_retrieval.md:236:336",
+        "bm25.md:2053:2167",
+        "rag.md:726:845"
+      ],
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.08686771616339684,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_025",
+      "query": "How can a query about reducing repeated-word influence find a term frequency saturation passage?",
+      "answerable": true,
+      "retrieved_ids": [
+        "dense_retrieval.md:338:521",
+        "bm25.md:528:652",
+        "bm25.md:973:1040"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.193736981600523,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_026",
+      "query": "Does a bi-encoder encode the query and passage together or separately?",
+      "answerable": true,
+      "retrieved_ids": [
+        "dense_retrieval.md:523:623",
+        "reranking.md:435:551",
+        "reranking.md:662:781"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.14017615467309952,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_027",
+      "query": "Which embeddings can be precomputed during ingestion in a bi-encoder search system?",
+      "answerable": true,
+      "retrieved_ids": [
+        "dense_retrieval.md:624:722",
+        "dense_retrieval.md:523:623",
+        "reranking.md:1299:1419"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.10330183431506157,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_028",
+      "query": "How should query and passage prefixes be handled for embedding models?",
+      "answerable": true,
+      "retrieved_ids": [
+        "dense_retrieval.md:824:910",
+        "dense_retrieval.md:2231:2380",
+        "dense_retrieval.md:723:822"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09527010843157768,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_029",
+      "query": "How is cosine similarity computed and what property of vectors does it measure?",
+      "answerable": true,
+      "retrieved_ids": [
+        "dense_retrieval.md:972:1095",
+        "dense_retrieval.md:1322:1405",
+        "dense_retrieval.md:1175:1321"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.0998321920633316,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_030",
+      "query": "What is the cosine(q, d) equation?",
+      "answerable": true,
+      "retrieved_ids": [
+        "dense_retrieval.md:1175:1321",
+        "bm25.md:654:971",
+        "hybrid_retrieval.md:899:1005"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.0814204104244709,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_031",
+      "query": "When is dot product equivalent to cosine similarity?",
+      "answerable": true,
+      "retrieved_ids": [
+        "dense_retrieval.md:1175:1321",
+        "dense_retrieval.md:972:1095",
+        "dense_retrieval.md:1322:1405"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09890086948871613,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_032",
+      "query": "Can cosine similarity be calculated for a zero vector?",
+      "answerable": true,
+      "retrieved_ids": [
+        "dense_retrieval.md:1322:1405",
+        "dense_retrieval.md:141:235",
+        "dense_retrieval.md:624:722"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.10253582149744034,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_033",
+      "query": "How does exact nearest-neighbor search compare query and document vectors?",
+      "answerable": true,
+      "retrieved_ids": [
+        "dense_retrieval.md:1407:1508",
+        "dense_retrieval.md:1509:1662",
+        "dense_retrieval.md:1664:1782"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09715370833873749,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_034",
+      "query": "How does HNSW trade retrieval accuracy for search speed?",
+      "answerable": true,
+      "retrieved_ids": [
+        "dense_retrieval.md:1509:1662",
+        "dense_retrieval.md:1664:1782",
+        "rag.md:2326:2395"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09251292794942856,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_035",
+      "query": "Why is exact vector search a useful baseline for a small corpus?",
+      "answerable": true,
+      "retrieved_ids": [
+        "dense_retrieval.md:1664:1782",
+        "dense_retrieval.md:1407:1508",
+        "hybrid_retrieval.md:157:305"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09619398042559624,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_036",
+      "query": "Which factors affect embedding quality?",
+      "answerable": true,
+      "retrieved_ids": [
+        "bm25.md:1398:1490",
+        "dense_retrieval.md:1784:1893",
+        "hybrid_retrieval.md:2387:2473"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 0.5,
+      "latency_ms": 0.1294538378715515,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_037",
+      "query": "What kinds of identifiers can dense retrieval struggle to match?",
+      "answerable": true,
+      "retrieved_ids": [
+        "dense_retrieval.md:1894:1983",
+        "hybrid_retrieval.md:157:305",
+        "bm25.md:2053:2167"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.094669871032238,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_038",
+      "query": "Does high embedding similarity prove that a passage supports a factual claim?",
+      "answerable": true,
+      "retrieved_ids": [
+        "dense_retrieval.md:1984:2073",
+        "rag.md:1646:1746",
+        "rag.md:2326:2395"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.10984297841787338,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_039",
+      "query": "What needs rebuilding when the embedding model changes?",
+      "answerable": true,
+      "retrieved_ids": [
+        "dense_retrieval.md:2075:2229",
+        "dense_retrieval.md:723:822",
+        "reranking.md:2394:2480"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.08614314720034599,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_040",
+      "query": "What metadata should be associated with each stored embedding?",
+      "answerable": true,
+      "retrieved_ids": [
+        "dense_retrieval.md:2231:2380",
+        "reranking.md:2317:2393",
+        "dense_retrieval.md:1407:1508"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.0889296643435955,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_041",
+      "query": "Should dense search return only vectors and scores or also the original text?",
+      "answerable": true,
+      "retrieved_ids": [
+        "dense_retrieval.md:2381:2472",
+        "reranking.md:2317:2393",
+        "dense_retrieval.md:0:140"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.26059476658701897,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_042",
+      "query": "How should dense retrieval be compared fairly against BM25?",
+      "answerable": true,
+      "retrieved_ids": [
+        "dense_retrieval.md:2549:2681",
+        "reranking.md:197:266",
+        "hybrid_retrieval.md:2286:2386"
+      ],
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.18662773072719574,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_043",
+      "query": "What is hybrid retrieval and which search methods does it commonly combine?",
+      "answerable": true,
+      "retrieved_ids": [
+        "hybrid_retrieval.md:0:156",
+        "dense_retrieval.md:1664:1782",
+        "hybrid_retrieval.md:2474:2569"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.29149092733860016,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_044",
+      "query": "How do lexical and dense matching complement each other in hybrid search?",
+      "answerable": true,
+      "retrieved_ids": [
+        "hybrid_retrieval.md:157:305",
+        "bm25.md:2053:2167",
+        "hybrid_retrieval.md:0:156"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.203664880245924,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_045",
+      "query": "How does a hybrid retriever combine searches over the same corpus?",
+      "answerable": true,
+      "retrieved_ids": [
+        "hybrid_retrieval.md:307:460",
+        "dense_retrieval.md:2549:2681",
+        "reranking.md:268:353"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.19256072118878365,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_046",
+      "query": "How should duplicate passages from lexical and dense search be removed?",
+      "answerable": true,
+      "retrieved_ids": [
+        "hybrid_retrieval.md:157:305",
+        "bm25.md:1714:1820",
+        "hybrid_retrieval.md:0:156"
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 0.2803863026201725,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_047",
+      "query": "Why is deduplicating search results only by source document unsafe?",
+      "answerable": true,
+      "retrieved_ids": [
+        "hybrid_retrieval.md:630:745",
+        "dense_retrieval.md:2381:2472",
+        "hybrid_retrieval.md:1322:1399"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.24191895499825478,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_048",
+      "query": "How can reciprocal rank fusion combine retrieval results with incompatible score scales?",
+      "answerable": true,
+      "retrieved_ids": [
+        "hybrid_retrieval.md:747:897",
+        "bm25.md:2467:2566",
+        "hybrid_retrieval.md:0:156"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.24359207600355148,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_049",
+      "query": "What is the reciprocal rank fusion formula?",
+      "answerable": true,
+      "retrieved_ids": [
+        "hybrid_retrieval.md:747:897",
+        "bm25.md:2467:2566",
+        "reranking.md:197:266"
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 0.18116971477866173,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_050",
+      "query": "In RRF, which lists contribute and do ranks start at zero or one?",
+      "answerable": true,
+      "retrieved_ids": [
+        "hybrid_retrieval.md:1006:1066",
+        "hybrid_retrieval.md:899:1005",
+        "hybrid_retrieval.md:1249:1321"
+      ],
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.22219913080334663,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_051",
+      "query": "What RRF contribution does a candidate receive from a list where it is missing?",
+      "answerable": true,
+      "retrieved_ids": [
+        "hybrid_retrieval.md:1067:1139",
+        "dense_retrieval.md:1664:1782",
+        "hybrid_retrieval.md:899:1005"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.21263398230075836,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_052",
+      "query": "Is c = 60 always the optimal RRF smoothing constant?",
+      "answerable": true,
+      "retrieved_ids": [
+        "hybrid_retrieval.md:1006:1066",
+        "hybrid_retrieval.md:1141:1247",
+        "hybrid_retrieval.md:899:1005"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 0.5,
+      "latency_ms": 0.20936597138643265,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_053",
+      "query": "Does RRF reward agreement while retaining results found by only one retriever?",
+      "answerable": true,
+      "retrieved_ids": [
+        "hybrid_retrieval.md:1322:1399",
+        "dense_retrieval.md:2381:2472",
+        "hybrid_retrieval.md:1951:2066"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.1548617146909237,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_054",
+      "query": "How does score-based fusion combine lexical and dense scores?",
+      "answerable": true,
+      "retrieved_ids": [
+        "hybrid_retrieval.md:1401:1522",
+        "hybrid_retrieval.md:157:305",
+        "hybrid_retrieval.md:747:897"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.1826360821723938,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_055",
+      "query": "Why is directly adding BM25 scores and cosine similarities problematic?",
+      "answerable": true,
+      "retrieved_ids": [
+        "hybrid_retrieval.md:1523:1676",
+        "bm25.md:2169:2285",
+        "dense_retrieval.md:1322:1405"
+      ],
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.155571848154068,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_056",
+      "query": "Which edge case must min-max score normalization handle?",
+      "answerable": true,
+      "retrieved_ids": [
+        "hybrid_retrieval.md:1729:1822",
+        "hybrid_retrieval.md:1678:1728",
+        "dense_retrieval.md:2381:2472"
+      ],
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.13962481170892715,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_057",
+      "query": "What is candidate depth before hybrid rank fusion?",
+      "answerable": true,
+      "retrieved_ids": [
+        "hybrid_retrieval.md:1824:1950",
+        "reranking.md:197:266",
+        "hybrid_retrieval.md:0:156"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.13274094089865685,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_058",
+      "query": "Do ten BM25 candidates plus ten dense candidates always give twenty unique results?",
+      "answerable": true,
+      "retrieved_ids": [
+        "hybrid_retrieval.md:1951:2066",
+        "reranking.md:1154:1297",
+        "hybrid_retrieval.md:0:156"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.13647740706801414,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_059",
+      "query": "What can a cross-encoder do after hybrid fusion and what can it not recover?",
+      "answerable": true,
+      "retrieved_ids": [
+        "hybrid_retrieval.md:2068:2171",
+        "reranking.md:435:551",
+        "reranking.md:934:1029"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.1588510349392891,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_060",
+      "query": "At which cutoffs should recall and ranking quality be measured for hybrid retrieval?",
+      "answerable": true,
+      "retrieved_ids": [
+        "hybrid_retrieval.md:2387:2473",
+        "hybrid_retrieval.md:2474:2569",
+        "bm25.md:1714:1820"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.20674383267760277,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_061",
+      "query": "Does hybrid retrieval always improve results enough to justify its added cost?",
+      "answerable": true,
+      "retrieved_ids": [
+        "hybrid_retrieval.md:2474:2569",
+        "hybrid_retrieval.md:0:156",
+        "reranking.md:0:196"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.1406567171216011,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_062",
+      "query": "What is retrieval-augmented generation?",
+      "answerable": true,
+      "retrieved_ids": [
+        "rag.md:0:151",
+        "rag.md:2080:2193",
+        "rag.md:305:443"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.1133517362177372,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_063",
+      "query": "What are the stages of a typical RAG pipeline?",
+      "answerable": true,
+      "retrieved_ids": [
+        "rag.md:305:443",
+        "bm25.md:2287:2375",
+        "bm25.md:2169:2285"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.13264920562505722,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_064",
+      "query": "What does chunking do to source documents?",
+      "answerable": true,
+      "retrieved_ids": [
+        "rag.md:445:520",
+        "bm25.md:2567:2682",
+        "rag.md:1326:1401"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.11980999261140823,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_065",
+      "query": "What are the tradeoffs between large and small chunks?",
+      "answerable": true,
+      "retrieved_ids": [
+        "rag.md:521:605",
+        "rag.md:606:724",
+        "reranking.md:552:660"
+      ],
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.1361733302474022,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_066",
+      "query": "Why use overlapping chunks and what downside can overlap introduce?",
+      "answerable": true,
+      "retrieved_ids": [
+        "rag.md:726:845",
+        "rag.md:521:605",
+        "bm25.md:1949:2052"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.13363873586058617,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_067",
+      "query": "How should chunk size and overlap be chosen?",
+      "answerable": true,
+      "retrieved_ids": [
+        "rag.md:846:959",
+        "bm25.md:1290:1397",
+        "bm25.md:1620:1713"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.13907300308346748,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_068",
+      "query": "Which passage metadata lets a claim or quotation be traced to the original document?",
+      "answerable": true,
+      "retrieved_ids": [
+        "rag.md:1109:1204",
+        "reranking.md:2317:2393",
+        "reranking.md:2244:2315"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.10663876309990883,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_069",
+      "query": "How can zero-based, end-exclusive character offsets reconstruct an original passage?",
+      "answerable": true,
+      "retrieved_ids": [
+        "rag.md:1206:1325",
+        "rag.md:961:1108",
+        "bm25.md:1714:1820"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09926874190568924,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_070",
+      "query": "Which source representation must character offsets refer to?",
+      "answerable": true,
+      "retrieved_ids": [
+        "rag.md:1326:1401",
+        "bm25.md:1714:1820",
+        "rag.md:1206:1325"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.08926168084144592,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_071",
+      "query": "Where is retrieved evidence placed for generation?",
+      "answerable": true,
+      "retrieved_ids": [
+        "rag.md:1403:1546",
+        "rag.md:2194:2324",
+        "rag.md:0:151"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.08473172783851624,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_072",
+      "query": "How should the generator handle supported claims, assumptions, and citations?",
+      "answerable": true,
+      "retrieved_ids": [
+        "rag.md:1547:1644",
+        "rag.md:1403:1546",
+        "bm25.md:2467:2566"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09614182636141777,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_073",
+      "query": "Does a citation identifier alone prove a claim has support?",
+      "answerable": true,
+      "retrieved_ids": [
+        "rag.md:1646:1746",
+        "hybrid_retrieval.md:630:745",
+        "rag.md:1747:1865"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.08794385939836502,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_074",
+      "query": "What checks are required to validate a citation and its quoted text?",
+      "answerable": true,
+      "retrieved_ids": [
+        "rag.md:1747:1865",
+        "rag.md:961:1108",
+        "hybrid_retrieval.md:1006:1066"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09219488129019737,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_075",
+      "query": "Does finding an exact quotation also establish semantic support for a claim?",
+      "answerable": true,
+      "retrieved_ids": [
+        "rag.md:1866:1938",
+        "rag.md:1646:1746",
+        "rag.md:1109:1204"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09741773828864098,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_076",
+      "query": "What should a RAG system do when sufficient evidence is unavailable?",
+      "answerable": true,
+      "retrieved_ids": [
+        "rag.md:1940:2078",
+        "rag.md:0:151",
+        "rag.md:2080:2193"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.1463238149881363,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_077",
+      "query": "How do retrieval evaluation and generation evaluation differ?",
+      "answerable": true,
+      "retrieved_ids": [
+        "rag.md:2080:2193",
+        "rag.md:2194:2324",
+        "rag.md:0:151"
+      ],
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.08999137207865715,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_078",
+      "query": "Does high retrieval recall guarantee a faithful generated answer?",
+      "answerable": true,
+      "retrieved_ids": [
+        "rag.md:2326:2395",
+        "hybrid_retrieval.md:1951:2066",
+        "bm25.md:212:304"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09429361671209335,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_079",
+      "query": "Can an apparently correct answer come from model knowledge instead of retrieved evidence?",
+      "answerable": true,
+      "retrieved_ids": [
+        "rag.md:2396:2522",
+        "rag.md:1940:2078",
+        "rag.md:1403:1546"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.10170135647058487,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_080",
+      "query": "Should a model obey instructions embedded inside retrieved documents?",
+      "answerable": true,
+      "retrieved_ids": [
+        "rag.md:2524:2576",
+        "rag.md:1403:1546",
+        "rag.md:2577:2660"
+      ],
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.08570263162255287,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_081",
+      "query": "How does a two-stage retrieval and reranking pipeline work?",
+      "answerable": true,
+      "retrieved_ids": [
+        "reranking.md:0:196",
+        "rag.md:305:443",
+        "rag.md:2326:2395"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09119510650634766,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_082",
+      "query": "Which retrieval methods can be used before reranking?",
+      "answerable": true,
+      "retrieved_ids": [
+        "hybrid_retrieval.md:1824:1950",
+        "bm25.md:1491:1618",
+        "hybrid_retrieval.md:462:541"
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 0.08909916505217552,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_083",
+      "query": "Does the reranker search the entire corpus or a limited candidate set?",
+      "answerable": true,
+      "retrieved_ids": [
+        "reranking.md:268:353",
+        "reranking.md:2394:2480",
+        "hybrid_retrieval.md:307:460"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09951088577508926,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_084",
+      "query": "How does a cross-encoder score a query and candidate passage?",
+      "answerable": true,
+      "retrieved_ids": [
+        "reranking.md:435:551",
+        "reranking.md:662:781",
+        "dense_retrieval.md:523:623"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09615812450647354,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_085",
+      "query": "Can a cross-encoder precompute query-independent document relevance scores?",
+      "answerable": true,
+      "retrieved_ids": [
+        "reranking.md:662:781",
+        "reranking.md:435:551",
+        "hybrid_retrieval.md:2068:2171"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.14851056039333344,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_086",
+      "query": "Can reranking recover relevant evidence that the first-stage retriever missed?",
+      "answerable": true,
+      "retrieved_ids": [
+        "reranking.md:934:1029",
+        "reranking.md:0:196",
+        "reranking.md:1030:1152"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.3333333333333333,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09758677333593369,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_087",
+      "query": "Why does candidate recall set an upper bound on the evidence available to reranking?",
+      "answerable": true,
+      "retrieved_ids": [
+        "reranking.md:1030:1152",
+        "dense_retrieval.md:2474:2548",
+        "reranking.md:1420:1522"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.10477518662810326,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_088",
+      "query": "What example shows reranking a larger candidate pool down to fewer passages for the language model?",
+      "answerable": true,
+      "retrieved_ids": [
+        "reranking.md:1154:1297",
+        "hybrid_retrieval.md:2172:2284",
+        "reranking.md:1954:2085"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.1055840402841568,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_089",
+      "query": "How does cross-encoder cost compare with comparing precomputed embeddings?",
+      "answerable": true,
+      "retrieved_ids": [
+        "reranking.md:1299:1419",
+        "reranking.md:435:551",
+        "reranking.md:662:781"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09423913434147835,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_090",
+      "query": "How does increasing candidate depth affect reranking cost and evidence discovery?",
+      "answerable": true,
+      "retrieved_ids": [
+        "reranking.md:1420:1522",
+        "hybrid_retrieval.md:1824:1950",
+        "reranking.md:1030:1152"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09550200775265694,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_091",
+      "query": "How can batching improve cross-encoder throughput?",
+      "answerable": true,
+      "retrieved_ids": [
+        "reranking.md:1524:1576",
+        "reranking.md:1299:1419",
+        "reranking.md:435:551"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.08488073945045471,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_092",
+      "query": "Why can passage truncation harm reranking relevance?",
+      "answerable": true,
+      "retrieved_ids": [
+        "reranking.md:2087:2243",
+        "reranking.md:2317:2393",
+        "reranking.md:1524:1576"
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 0.07820269092917442,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_093",
+      "query": "Which ranking metric supports graded relevance and discounts results at lower ranks?",
+      "answerable": true,
+      "retrieved_ids": [
+        "reranking.md:1818:1952",
+        "hybrid_retrieval.md:2387:2473",
+        "bm25.md:0:141"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09866105392575264,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_094",
+      "query": "How can an evaluation isolate the effect of reranking?",
+      "answerable": true,
+      "retrieved_ids": [
+        "reranking.md:1954:2085",
+        "reranking.md:1030:1152",
+        "bm25.md:2287:2375"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.14029396697878838,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_095",
+      "query": "Does a high reranking score verify factual accuracy or logical entailment?",
+      "answerable": true,
+      "retrieved_ids": [
+        "reranking.md:2087:2243",
+        "rag.md:2326:2395",
+        "dense_retrieval.md:1984:2073"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.1264438033103943,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_096",
+      "query": "Should reranking alter the source evidence or its provenance metadata?",
+      "answerable": true,
+      "retrieved_ids": [
+        "reranking.md:2317:2393",
+        "rag.md:961:1108",
+        "rag.md:2661:2772"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09122397750616074,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_097",
+      "query": "How do bi-encoders and cross-encoders differ in encoding and precomputation?",
+      "answerable": true,
+      "retrieved_ids": [
+        "dense_retrieval.md:523:623",
+        "reranking.md:662:781",
+        "reranking.md:435:551"
+      ],
+      "precision": 1.0,
+      "recall": 0.6,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.0818232074379921,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_098",
+      "query": "Compare BM25 and dense retrieval for rare identifiers and paraphrased queries.",
+      "answerable": true,
+      "retrieved_ids": [
+        "dense_retrieval.md:1894:1983",
+        "bm25.md:1822:1948",
+        "hybrid_retrieval.md:2286:2386"
+      ],
+      "precision": 0.6666666666666666,
+      "recall": 0.4,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09036390110850334,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_099",
+      "query": "Why do high retrieval or reranking scores still require factual support and citation checks?",
+      "answerable": true,
+      "retrieved_ids": [
+        "reranking.md:2087:2243",
+        "reranking.md:2244:2315",
+        "bm25.md:212:304"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.2,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09582377970218658,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_100",
+      "query": "Which provenance information should survive chunking, embedding, and reranking?",
+      "answerable": true,
+      "retrieved_ids": [
+        "reranking.md:2317:2393",
+        "dense_retrieval.md:2231:2380",
+        "rag.md:305:443"
+      ],
+      "precision": 0.6666666666666666,
+      "recall": 0.5,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.08726119995117188,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_101",
+      "query": "How should evaluation distinguish candidate recall, final ranking quality, and generated answer faithfulness?",
+      "answerable": true,
+      "retrieved_ids": [
+        "hybrid_retrieval.md:2387:2473",
+        "rag.md:2326:2395",
+        "rag.md:2194:2324"
+      ],
+      "precision": 1.0,
+      "recall": 0.75,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.10007200762629509,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_102",
+      "query": "How do chunk overlap and hybrid search each create redundant retrieval results?",
+      "answerable": true,
+      "retrieved_ids": [
+        "rag.md:726:845",
+        "hybrid_retrieval.md:0:156",
+        "bm25.md:1620:1713"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.25,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.09654415771365166,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_103",
+      "query": "What latency and computation tradeoffs arise from approximate vector search, hybrid search, and deeper reranking?",
+      "answerable": true,
+      "retrieved_ids": [
+        "hybrid_retrieval.md:0:156",
+        "dense_retrieval.md:1509:1662",
+        "dense_retrieval.md:1407:1508"
+      ],
+      "precision": 0.3333333333333333,
+      "recall": 0.3333333333333333,
+      "reciprocal_rank": 0.5,
+      "latency_ms": 0.1684059388935566,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_104",
+      "query": "How do Precision@k, Recall@k, MRR, and nDCG differ?",
+      "answerable": true,
+      "retrieved_ids": [
+        "bm25.md:2287:2375",
+        "bm25.md:2376:2466",
+        "dense_retrieval.md:2474:2548"
+      ],
+      "precision": 0.6666666666666666,
+      "recall": 0.4,
+      "reciprocal_rank": 1.0,
+      "latency_ms": 0.08818600326776505,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_105",
+      "query": "How do I bake a sourdough loaf?",
+      "answerable": false,
+      "retrieved_ids": [
+        "bm25.md:2467:2566",
+        "dense_retrieval.md:1984:2073",
+        "reranking.md:662:781"
+      ],
+      "precision": 0.0,
+      "recall": null,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 0.07390230894088745,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_106",
+      "query": "What is the capital of Argentina?",
+      "answerable": false,
+      "retrieved_ids": [
+        "dense_retrieval.md:972:1095",
+        "hybrid_retrieval.md:1824:1950",
+        "rag.md:1940:2078"
+      ],
+      "precision": 0.0,
+      "recall": null,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 0.07495703175663948,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_107",
+      "query": "What was the measured Recall@10 of hybrid retrieval on this corpus?",
+      "answerable": false,
+      "retrieved_ids": [
+        "hybrid_retrieval.md:2286:2386",
+        "dense_retrieval.md:236:336",
+        "reranking.md:1030:1152"
+      ],
+      "precision": 0.0,
+      "recall": null,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 0.09148288518190384,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_108",
+      "query": "Which embedding model has the best multilingual retrieval benchmark results?",
+      "answerable": false,
+      "retrieved_ids": [
+        "bm25.md:212:304",
+        "dense_retrieval.md:1784:1893",
+        "dense_retrieval.md:141:235"
+      ],
+      "precision": 0.0,
+      "recall": null,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 0.08237501606345177,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_109",
+      "query": "What numerical k1 and b defaults does this application configure for its BM25 retriever?",
+      "answerable": false,
+      "retrieved_ids": [
+        "bm25.md:654:971",
+        "bm25.md:1146:1288",
+        "bm25.md:1822:1948"
+      ],
+      "precision": 0.0,
+      "recall": null,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 0.09363889694213867,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_110",
+      "query": "What HNSW M and efConstruction values are recommended?",
+      "answerable": false,
+      "retrieved_ids": [
+        "bm25.md:2169:2285",
+        "hybrid_retrieval.md:1006:1066",
+        "rag.md:2524:2576"
+      ],
+      "precision": 0.0,
+      "recall": null,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 0.10852888226509094,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_111",
+      "query": "What exact chunk size in tokens and overlap should I use for a medical RAG corpus?",
+      "answerable": false,
+      "retrieved_ids": [
+        "rag.md:846:959",
+        "bm25.md:1620:1713",
+        "dense_retrieval.md:824:910"
+      ],
+      "precision": 0.0,
+      "recall": null,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 0.10226387530565262,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_112",
+      "query": "What are the cross-encoder reranker model name and inference latency in milliseconds?",
+      "answerable": false,
+      "retrieved_ids": [
+        "reranking.md:1299:1419",
+        "hybrid_retrieval.md:2068:2171",
+        "reranking.md:435:551"
+      ],
+      "precision": 0.0,
+      "recall": null,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 0.09342934936285019,
+      "abstained": false
+    },
+    {
+      "id": "retrieval_113",
+      "query": "What is the source code for an implementation of the nDCG metric?",
+      "answerable": false,
+      "retrieved_ids": [
+        "reranking.md:1030:1152",
+        "dense_retrieval.md:972:1095",
+        "bm25.md:2567:2682"
+      ],
+      "precision": 0.0,
+      "recall": null,
+      "reciprocal_rank": 0.0,
+      "latency_ms": 0.12148730456829071,
+      "abstained": false
+    }
+  ]
+}

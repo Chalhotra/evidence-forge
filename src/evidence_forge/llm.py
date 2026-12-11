@@ -73,6 +73,7 @@ class GroqLLMClient:
                     f"LLM provider temporarily unavailable: HTTP {status}"
                 ) from exc
 
+            logger.log(level=1, msg=exc.message)
             raise LLMRequestError(f"LLM request rejected: HTTP {status}") from exc
 
         if not response.choices:
