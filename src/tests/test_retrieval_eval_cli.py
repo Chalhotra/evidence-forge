@@ -34,9 +34,7 @@ def test_default_corpus_evaluates_annotated_dataset(monkeypatch, tmp_path, capsy
 
 
 @pytest.mark.parametrize("corpus_kind", ["missing", "file", "empty", "blank"])
-def test_unusable_corpus_reports_path_error(
-    corpus_kind, monkeypatch, tmp_path, capsys
-):
+def test_unusable_corpus_reports_path_error(corpus_kind, monkeypatch, tmp_path, capsys):
     corpus = tmp_path / "corpus"
     if corpus_kind == "file":
         corpus.write_text("Not a directory.")

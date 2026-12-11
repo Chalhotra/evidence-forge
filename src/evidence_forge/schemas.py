@@ -89,6 +89,15 @@ class Chunk(StrictModel):
     # document.text[chunk.start_char:chunk.end_char] == chunk.text is an invariant that will hold for all documents because of the kind of chunking we're following
 
 
+class CitationVerdict(StrictModel):
+    claim: Claim
+    status: Literal[
+        "valid",
+        "unknown_source",
+        "quote_not_found",
+    ]
+
+
 # the below code is just to tinker around with json serialization and deserialization
 
 # if __name__ == "__main__":

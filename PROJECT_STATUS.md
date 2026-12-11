@@ -144,3 +144,46 @@ Preserve the measured planner baseline (dataset version, prompt version, model, 
 ## Mentoring handoff
 
 Continue one small, testable milestone at a time. Explain what, why, execution flow, trade-offs and failure modes before implementation. Verify syllabus links before assigning reading; classify depth and avoid repeated theory. Use uv consistently. Prefer independent exercises for core concepts and established libraries for routine work. Keep the actual repository authoritative whenever it differs from this handoff.
+
+## Day 3 — Retrieval and Evidence Extraction
+
+### Implemented
+
+- Local Markdown and text document ingestion.
+- Stable document IDs and SHA-256 content hashes.
+- Sentence-level chunking with exact character offsets.
+- Lexical tokenization.
+- In-memory BM25 retrieval using bm25s.
+- Integration with the existing ResearchWorkflow.
+- Configurable CLI research question and corpus path.
+- Retrieval integration tests.
+- Labelled retrieval evaluation dataset.
+- Precision@K, Recall@K, MRR and abstention metrics.
+- Timestamped evaluation recordings and corpus hashes.
+
+### Architectural decisions
+
+- Use sentence-level chunking as the initial baseline.
+- Preserve the existing Retriever protocol.
+- Map chunk_id to Passage.source_id.
+- Keep original source text and provenance metadata.
+- Build the retrieval index once per application run.
+- Evaluate retrieval independently of LLM inference.
+- Label relevant source evidence instead of chunk IDs.
+
+### Known limitations
+
+- Regex-based sentence splitting is imperfect.
+- Some sentences depend on surrounding context.
+- Lexical retrieval cannot reliably handle semantic paraphrases.
+- BM25 scores are not calibrated relevance probabilities.
+- Indexes are rebuilt in memory for each CLI invocation.
+- Generated claims are not independently verified.
+- Evaluation dataset is small.
+
+### Next
+
+- Deterministic citation verification.
+- Source provenance resolution.
+- Claim support verification.
+- Verified evidence for report synthesis.
