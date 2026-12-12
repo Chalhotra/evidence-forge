@@ -3,7 +3,8 @@ from pathlib import Path
 
 from evidence_forge.schemas import Document
 
-
+def content_hash(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 def load_documents(root: Path) -> list[Document]:
     documents = []
 
@@ -24,7 +25,7 @@ def load_documents(root: Path) -> list[Document]:
         document = Document(
             document_id=relative_path,
             source_path=relative_path,
-            content_hash=hashlib.sha256(text.encode("utf-8")).hexdigest(),
+            content_hash= content_hash(text=text),
             text=text,
         )
 

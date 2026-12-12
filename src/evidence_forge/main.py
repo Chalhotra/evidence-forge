@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from groq import Groq
 
 from evidence_forge.chunker import chunk_document
+from evidence_forge.claim_verifier import ClaimVerifier
 from evidence_forge.generator import ClaimGenerator
 from evidence_forge.ingestion import load_documents
 from evidence_forge.llm import GroqLLMClient
@@ -167,11 +168,19 @@ def main() -> None:
         model=os.environ["LLM_MODEL"],
     )
 
+    chunks = [chunk for document in documents for chunk in chunk_document(document)]
+    
+    chunks_by_id = {chunk.chunk_id: chunk for chunk in chunks}
+    documents_by_id = {document.document_id for document in documents}
+    
     workflow = ResearchWorkflow(
-        planner=ResearchPlanner(llm),
-        retriever=retriever,
-        generator=ClaimGenerator(llm),
-    )
+    planner=ResearchPlanner(llm),
+    retriever=retriever,
+    generator=ClaimGenerator(llm),
+    verifier=ClaimVerifier(llm),
+    chunks_by_id=chunks_by_id,
+    documents_by_id=documents_by_id,
+)
 
     state = workflow.run(question=args.question)
 
@@ -192,12 +201,31 @@ def main() -> None:
         for passage in task_state.passages:
             print(f"  - {passage.source_id}")
 
-        print("\nClaims:")
 
-        for claim in task_state.claims:
-            print(f"  - {claim.statement}")
-            print(f"    Source: {claim.source_id}")
-            print(f"    Quote: {claim.quote}")
+        print(f"Generated claims: {len(task_state.claims)}")
+        print(f"Verified claims: {len(task_state.verified_claims)}")
+
+        for verified in task_state.verified_claims:
+            claim = verified.claim
+            citation = verified.citation
+
+            print(f"\n- {claim.statement}")
+            print(f"  Source: {citation.source_path}")
+            print(f"  Quote: {citation.quote}")
+            print(
+                f"  Offsets: "
+                f"[{citation.start_char}:{citation.end_char}]"
+            )
+        for verdict in task_state.citation_verdicts:
+            if verdict.status != "valid":
+                print(f"Citation rejected: {verdict.status}")
+
+        for verdict in task_state.support_verdicts:
+            if verdict.status != "supported":
+                print(
+                    f"Claim {verdict.claim_id} rejected: "
+                    f"{verdict.reason}"
+                )
 
 
 if __name__ == "__main__":

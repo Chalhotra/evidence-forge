@@ -2,10 +2,13 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from evidence_forge.schemas import (
+    CitationVerdict,
     Claim,
     Passage,
     PlanningResult,
     ResearchTask,
+    SupportVerdict,
+    VerifiedClaim,
 )
 
 TaskStatus = Literal[
@@ -37,6 +40,17 @@ class TaskState:
     passages: list[Passage] = field(default_factory=list)
     claims: list[Claim] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
+    citation_verdicts: list[CitationVerdict] = field(
+    default_factory=list
+    )
+
+    support_verdicts: list[SupportVerdict] = field(
+        default_factory=list
+    )
+
+    verified_claims: list[VerifiedClaim] = field(
+        default_factory=list
+    )
 
 
 @dataclass

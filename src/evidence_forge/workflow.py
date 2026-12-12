@@ -1,22 +1,29 @@
+from evidence_forge.claim_verifier import ClaimVerifier
 from evidence_forge.config import MAX_LLM_CALLS, MAX_PASSAGES_PER_TASK
 from evidence_forge.errors import LLMError, LLMRequestError
 from evidence_forge.generator import ClaimGenerator
 from evidence_forge.planner import ResearchPlanner
 from evidence_forge.retriever import Retriever
-from evidence_forge.schemas import ClaimRequest, ResearchRequest
+from evidence_forge.schemas import Chunk, ClaimRequest, Document, ResearchRequest, ResolvedCitation, SupportCheck, SupportRequest, VerifiedClaim
 from evidence_forge.states import ResearchState, TaskState
-
+from evidence_forge.citations import verify_citations, resolve_citation
 
 class ResearchWorkflow:
     def __init__(
         self,
         planner: ResearchPlanner,
         retriever: Retriever,
+        verifier: ClaimVerifier,
         generator: ClaimGenerator,
+        chunks_by_id: dict[str, Chunk],
+        documents_by_id: dict[str, Document],
     ):
         self.planner = planner
         self.retriever = retriever
+        self.verifier = verifier
         self.generator = generator
+        self.chunks_by_id = chunks_by_id
+        self.documents_by_id = documents_by_id
 
     def run(self, question: str) -> ResearchState:
         request = ResearchRequest(question=question)
@@ -86,30 +93,135 @@ class ResearchWorkflow:
 
         try:
             result = self.generator.generate(request)
+
+            task_state.claims.extend(result.data.claims)
+
+            self._verify_task_claims(task_state, state)
+
         except LLMRequestError as exc:
             task_state.status = "failed"
             task_state.errors.append(type(exc).__name__)
             state.errors.append(type(exc).__name__)
             return
+
         except LLMError as exc:
             task_state.status = "failed"
             task_state.errors.append(type(exc).__name__)
             return
 
-        task_state.claims.extend(result.data.claims)
-        task_state.status = "completed"
+        if not task_state.claims:
+            task_state.status = "completed"
 
-    def _finalize(self, state: ResearchState) -> None:
-        statuses = [task.status for task in state.tasks]
+        elif not task_state.verified_claims:
+            task_state.status = "failed"
 
-        if not statuses:
-            state.status = "failed"
-
-        elif all(status == "completed" for status in statuses):
-            state.status = "completed"
-
-        elif any(status in {"completed", "partial"} for status in statuses):
-            state.status = "partial"
+        elif (
+            len(task_state.verified_claims)
+            < len(task_state.claims)
+        ):
+            task_state.status = "partial"
 
         else:
+            task_state.status = "completed"
+
+        task_state.claims.extend(result.data.claims)
+        task_state.status = "completed"
+        
+        
+        
+
+    def _finalize(self, state: ResearchState) -> None:
+        if not any(
+            task.verified_claims
+            for task in state.tasks
+        ):
             state.status = "failed"
+
+        elif all(
+            task.status == "completed"
+            and task.verified_claims
+            for task in state.tasks
+        ):
+            state.status = "completed"
+
+        else:
+            state.status = "partial"
+            
+   
+    def _verify_task_claims(
+    self,
+    task_state: TaskState,
+    state: ResearchState,
+) -> None:
+
+        task_state.citation_verdicts = verify_citations(
+            claims=task_state.claims,
+            passages=task_state.passages,
+        )
+
+        resolved: dict[int, ResolvedCitation] = {}
+
+        for index, verdict in enumerate(
+            task_state.citation_verdicts
+        ):
+            if verdict.status != "valid":
+                continue
+
+            try:
+                citation = resolve_citation(
+                    verdict=verdict,
+                    chunks_by_id=self.chunks_by_id,
+                    documents_by_id=self.documents_by_id,
+                )
+
+            except (KeyError, ValueError) as exc:
+                task_state.errors.append(
+                    f"Provenance resolution failed for "
+                    f"claim {index}: {type(exc).__name__}"
+                )
+                continue
+
+            resolved[index] = citation
+
+        if not resolved:
+            return
+    
+        if state.llm_calls >= MAX_LLM_CALLS:
+            task_state.errors.append(
+                "LLM budget exhausted before verification"
+            )
+            return
+
+        request = SupportRequest(
+            checks=[
+                SupportCheck(
+                    claim_id=index,
+                    statement=task_state.citation_verdicts[
+                        index
+                    ].claim.statement,
+                    evidence=citation.quote,
+                )
+                for index, citation in resolved.items()
+            ]
+        )
+
+        state.llm_calls += 1
+
+        result = self.verifier.verify(request)
+
+        task_state.support_verdicts = result.data.verdicts
+        
+        for verdict in task_state.support_verdicts:
+            if verdict.status != "supported":
+                continue
+
+            index = verdict.claim_id
+
+            claim = task_state.citation_verdicts[index].claim
+
+            task_state.verified_claims.append(
+                VerifiedClaim(
+                    claim=claim,
+                    citation=resolved[index],
+                )
+            )

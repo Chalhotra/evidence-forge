@@ -3,6 +3,7 @@ import hashlib
 import pytest
 
 from evidence_forge.chunker import chunk_document, split_sentences
+from evidence_forge.ingestion import content_hash
 from evidence_forge.schemas import Document
 
 
@@ -12,7 +13,7 @@ def document():
     return Document(
         document_id="test.md",
         source_path="test.md",
-        content_hash=hashlib.sha256(text.encode("utf-8")).hexdigest(),
+        content_hash=content_hash(text),
         text=text,
     )
 

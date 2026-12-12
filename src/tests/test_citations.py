@@ -1,7 +1,11 @@
+import hashlib
+
 import pytest
 
-from evidence_forge.citations import verify_citations
-from evidence_forge.schemas import Claim, Passage
+from evidence_forge.chunker import chunk_document
+from evidence_forge.citations import resolve_citation, verify_citations
+from evidence_forge.ingestion import content_hash
+from evidence_forge.schemas import CitationVerdict, Claim, Document, Passage
 
 
 @pytest.fixture
@@ -128,3 +132,91 @@ def test_claims_referencing_empty_passages_list():
 
     assert [v.status for v in verdicts] == ["unknown_source", "unknown_source"]
     assert [v.claim for v in verdicts] == claims
+
+
+@pytest.fixture
+def citation_context():
+    text = (
+        "Introduction.\n"
+        "BM25 uses term frequency saturation."
+    )
+
+    document = Document(
+        document_id="bm25.md",
+        source_path="bm25.md",
+        content_hash=content_hash(text),
+        text=text,
+    )
+
+    chunk = chunk_document(document)[1]
+
+    claim = Claim(
+        statement="BM25 uses term frequency.",
+        source_id=chunk.chunk_id,
+        quote="term frequency",
+    )
+
+    verdict = CitationVerdict(
+        claim=claim,
+        status="valid",
+    )
+
+    return document, chunk, verdict
+
+
+def test_resolve_citation(citation_context):
+    document, chunk, verdict = citation_context
+
+    citation = resolve_citation(
+        verdict,
+        {chunk.chunk_id: chunk},
+        {document.document_id: document},
+    )
+
+    assert citation.start_char == 24
+    assert citation.end_char == 38
+
+    assert document.text[
+        citation.start_char:citation.end_char
+    ] == verdict.claim.quote
+
+    assert citation.document_id == document.document_id
+    assert citation.source_path == document.source_path
+    assert citation.content_hash == document.content_hash
+    assert citation.source_id == chunk.chunk_id
+    
+def test_invalid_citation_cannot_be_resolved(citation_context):
+    document, chunk, verdict = citation_context
+
+    invalid_verdict = CitationVerdict(
+        claim=verdict.claim,
+        status="quote_not_found",
+    )
+
+    with pytest.raises(ValueError, match="invalid citation"):
+        resolve_citation(
+            invalid_verdict,
+            {chunk.chunk_id: chunk},
+            {document.document_id: document},
+        )
+        
+def test_stale_chunk_provenance_rejected(citation_context):
+    document, chunk, verdict = citation_context
+
+    updated_text = "New content.\n" + document.text
+
+    updated_document = Document(
+        document_id=document.document_id,
+        source_path=document.source_path,
+        content_hash=hashlib.sha256(
+            updated_text.encode("utf-8")
+        ).hexdigest(),
+        text=updated_text,
+    )
+
+    with pytest.raises(ValueError, match="provenance"):
+        resolve_citation(
+            verdict,
+            {chunk.chunk_id: chunk},
+            {document.document_id: updated_document},
+    )

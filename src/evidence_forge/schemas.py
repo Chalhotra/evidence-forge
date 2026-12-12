@@ -97,24 +97,49 @@ class CitationVerdict(StrictModel):
         "quote_not_found",
     ]
 
+# I'm very skeptical about the below separate class being created, but I'll just go with whatever gpt says for now :/
+class ResolvedCitation(StrictModel):
+    source_id: str
+    document_id: str
+    source_path: str
+    content_hash: str
+    quote: str
+    start_char: int = Field(ge=0)
+    end_char: int = Field(gt=0)
 
-# the below code is just to tinker around with json serialization and deserialization
+    @model_validator(mode="after")
+    def validate_offsets(self) -> Self:
+        if self.end_char - self.start_char != len(self.quote):
+            raise ValueError(
+                "Citation offsets must match quotation length"
+            )
 
-# if __name__ == "__main__":
-#     claim = Claim(
-#     statement="BM25 accounts for document length.",
-#     source_id="doc_001",
-#     quote="BM25 accounts for document length."
-#     )
+        return self
 
-#     claim_dict = claim.model_dump()
-#     claim_json = claim.model_dump_json()
+class SupportCheck(StrictModel):
+    claim_id: int = Field(ge=0)
+    statement: str
+    evidence: str
 
-#     print(f"claim object: {claim}")
-#     print(claim.statement)
-#     print(type(claim_dict))
-#     print(type(claim_json))
 
-#     print(claim.model_json_schema())
-#     print(Claim.model_validate(claim_dict) == claim)
-#     print(Claim.model_validate_json(claim_json) == claim)
+class SupportRequest(StrictModel):
+    checks: list[SupportCheck] = Field(min_length=1)
+
+
+class SupportVerdict(StrictModel):
+    claim_id: int = Field(ge=0)
+    status: Literal[
+        "supported",
+        "contradicted",
+        "insufficient_evidence",
+    ]
+    reason: str
+
+
+class SupportResponse(StrictModel):
+    verdicts: list[SupportVerdict]
+    
+    
+class VerifiedClaim(StrictModel):
+    claim: Claim
+    citation: ResolvedCitation
