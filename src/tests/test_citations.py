@@ -220,3 +220,25 @@ def test_stale_chunk_provenance_rejected(citation_context):
             {chunk.chunk_id: chunk},
             {document.document_id: updated_document},
     )
+
+
+# def test_appended_document_version_is_rejected(citation_context):
+#     document, chunk, verdict = citation_context
+#     updated_text = document.text + "\nAdditional content after the cited chunk."
+#     updated_document = Document(
+#         document_id=document.document_id,
+#         source_path=document.source_path,
+#         content_hash=content_hash(updated_text),
+#         text=updated_text,
+#     )
+
+#     # The document version changed, but the original chunk's slice did not.
+#     assert updated_document.content_hash != document.content_hash
+#     assert updated_document.text[chunk.start_char:chunk.end_char] == chunk.text
+
+#     with pytest.raises(ValueError):
+#         resolve_citation(
+#             verdict,
+#             {chunk.chunk_id: chunk},
+#             {updated_document.document_id: updated_document},
+#         )

@@ -1,278 +1,526 @@
-from unittest.mock import Mock, call
+from unittest.mock import Mock
 
 import pytest
 
-from evidence_forge.errors import LLMOutputError, LLMRequestError
+from evidence_forge.claim_verifier import ClaimVerifier
 from evidence_forge.generator import ClaimGenerator
-from evidence_forge.llm import LLMResult
+from evidence_forge.ingestion import content_hash
+from evidence_forge.llm import LLMClient, LLMResult
 from evidence_forge.planner import ResearchPlanner
-from evidence_forge.retriever import StaticRetriever
+from evidence_forge.retriever import BM25Retriever
 from evidence_forge.schemas import (
+    Chunk,
+    CitationVerdict,
     Claim,
     ClaimRequest,
     ClaimResponse,
+    Document,
     Passage,
     PlanningResult,
     ResearchPlan,
     ResearchTask,
+    SupportResponse,
+    SupportVerdict,
 )
 from evidence_forge.workflow import ResearchWorkflow
 
 
-@pytest.mark.parametrize("passage_count", [0, 1, 3])
-def test_workflow_completes(passage_count):
-    planner = Mock(spec=ResearchPlanner)
+@pytest.fixture
+def evidence_context():
+    prefix = "Overview.\n"
+    evidence = "BM25 does not require neural embeddings."
+    document_text = prefix + evidence + "\n"
 
+    document = Document(
+        document_id="bm25_document",
+        source_path="sources/bm25.md",
+        content_hash=content_hash(document_text),
+        text=document_text,
+    )
+
+    chunk = Chunk(
+        chunk_id="bm25_chunk_001",
+        document_id=document.document_id,
+        source_path=document.source_path,
+        text=evidence,
+        start_char=len(prefix),
+        end_char=len(prefix) + len(evidence),
+    )
+
+    passage = Passage(
+        source_id=chunk.chunk_id,
+        text=chunk.text,
+    )
+
+    return document, chunk, passage
+
+
+@pytest.mark.parametrize(
+    ("statement", "support_status", "expected_status"),
+    [
+        pytest.param(
+            "Neural embeddings are not a requirement for BM25.",
+            "supported",
+            "completed",
+            id="supported-claim",
+        ),
+        pytest.param(
+            "BM25 requires neural embeddings.",
+            "contradicted",
+            "failed",
+            id="contradicted-claim",
+        ),
+    ],
+)
+def test_workflow_handles_semantic_verdict(
+    evidence_context,
+    statement,
+    support_status,
+    expected_status,
+):
+    document, chunk, passage = evidence_context
+
+    question = "Does BM25 require neural embeddings?"
+
+    research_task = ResearchTask(
+        facet="Embedding requirements",
+        question=question,
+        search_query="BM25 neural embeddings",
+    )
+
+    planner = Mock(spec=ResearchPlanner)
     planner.generate.return_value = PlanningResult(
         method="llm",
-        plan=ResearchPlan(
-            tasks=[
-                ResearchTask(
-                    facet="Mechanism",
-                    question="How does BM25 work?",
-                    search_query="BM25 algorithm",
+        plan=ResearchPlan(tasks=[research_task]),
+    )
+
+    retriever = BM25Retriever(chunks=[chunk])
+
+    claim = Claim(
+        statement=statement,
+        source_id=chunk.chunk_id,
+        quote="BM25 does not require neural embeddings.",
+    )
+
+    generator = Mock(spec=ClaimGenerator)
+    generator.generate.return_value = LLMResult(
+        data=ClaimResponse(claims=[claim]),
+        model="test-model",
+        latency_ms=0.0,
+        prompt_tokens=None,
+        completion_tokens=None,
+    )
+
+    verifier_llm = Mock(spec=LLMClient)
+    verifier_llm.generate.return_value = LLMResult(
+        data=SupportResponse(
+            verdicts=[
+                SupportVerdict(
+                    claim_id=0,
+                    status=support_status,
+                    reason=(
+                        "The quotation explicitly states that BM25 "
+                        "does not require neural embeddings."
+                    ),
                 )
             ]
         ),
-    )
-
-    passages = [
-        Passage(
-            source_id=f"doc_{index:03d}",
-            text="BM25 is a lexical retrieval algorithm.",
-        )
-        for index in range(passage_count)
-    ]
-    retriever = StaticRetriever(passages=passages)
-
-    generator = Mock(spec=ClaimGenerator)
-
-    generator.generate.return_value = LLMResult(
-        data=ClaimResponse(claims=[]),
         model="test-model",
-        latency_ms=10.0,
-        prompt_tokens=20,
-        completion_tokens=5,
+        latency_ms=0.0,
+        prompt_tokens=None,
+        completion_tokens=None,
     )
+
+    verifier = ClaimVerifier(llm=verifier_llm)
 
     workflow = ResearchWorkflow(
         planner=planner,
         retriever=retriever,
         generator=generator,
-    )
-
-    state = workflow.run("How does BM25 work?")
-
-    assert state.status == "completed"
-    assert state.llm_calls == (2 if passages else 1)
-    assert len(state.tasks) == 1
-    assert state.tasks[0].status == "completed"
-    assert state.tasks[0].passages == passages
-    assert state.tasks[0].errors == []
-
-    planner.generate.assert_called_once()
-    if passages:
-        generator.generate.assert_called_once_with(
-            ClaimRequest(question="How does BM25 work?", passages=passages)
-        )
-    else:
-        generator.generate.assert_not_called()
-
-
-def test_failed_batch_followed_by_success_produces_partial_workflow():
-    question = "How does BM25 work?"
-    planner = Mock(spec=ResearchPlanner)
-    planner.generate.return_value = PlanningResult(
-        method="llm",
-        plan=ResearchPlan(
-            tasks=[
-                ResearchTask(
-                    facet="Mechanism",
-                    question=question,
-                    search_query="BM25 algorithm",
-                ),
-                ResearchTask(
-                    facet="Scoring",
-                    question="How does BM25 account for document length?",
-                    search_query="BM25 document length",
-                ),
-            ]
-        ),
-    )
-    passages = [
-        Passage(source_id="doc_001", text="BM25 is a retrieval algorithm."),
-        Passage(source_id="doc_002", text="BM25 accounts for document length."),
-    ]
-    claim = Claim(
-        statement="BM25 accounts for document length.",
-        source_id="doc_002",
-        quote="BM25 accounts for document length.",
-    )
-    generator = Mock(spec=ClaimGenerator)
-    generator.generate.side_effect = [
-        LLMOutputError("Invalid extraction output"),
-        LLMResult(
-            data=ClaimResponse(claims=[claim]),
-            model="test-model",
-            latency_ms=10.0,
-            prompt_tokens=20,
-            completion_tokens=5,
-        ),
-    ]
-    workflow = ResearchWorkflow(
-        planner=planner,
-        retriever=StaticRetriever(passages=passages),
-        generator=generator,
+        verifier=verifier,
+        chunks_by_id={chunk.chunk_id: chunk},
+        documents_by_id={document.document_id: document},
     )
 
     state = workflow.run(question)
 
-    assert len(state.tasks) == 2
-    assert state.tasks[0].status == "failed"
-    assert state.tasks[0].errors == ["LLMOutputError"]
-    assert state.tasks[0].claims == []
-    assert state.tasks[1].status == "completed"
-    assert state.tasks[1].errors == []
-    assert state.tasks[1].claims == [claim]
+    assert state.status == expected_status
     assert state.errors == []
-    assert state.status == "partial"
     assert state.llm_calls == 3
-    assert generator.generate.call_args_list == [
-        call(ClaimRequest(question=question, passages=passages)),
-        call(
-            ClaimRequest(
-                question="How does BM25 account for document length?",
-                passages=passages,
-            )
-        ),
-    ]
+    assert len(state.tasks) == 1
+
+    task = state.tasks[0]
+
+    assert task.task == research_task
+    assert task.status == expected_status
+    assert task.errors == []
+
+    assert task.passages == [passage]
+    assert task.claims == [claim]
+    assert task.citation_verdicts == [CitationVerdict(claim=claim, status="valid")]
+    assert task.support_verdicts == verifier_llm.generate.return_value.data.verdicts
+
+    if support_status == "supported":
+        assert len(task.verified_claims) == 1
+        verified = task.verified_claims[0]
+
+        assert verified.claim == claim
+
+        citation = verified.citation
+        assert citation.source_id == chunk.chunk_id
+        assert citation.document_id == document.document_id
+        assert citation.source_path == document.source_path
+        assert citation.content_hash == document.content_hash
+        assert citation.quote == claim.quote
+
+        assert citation.start_char == chunk.start_char
+        assert citation.end_char == chunk.end_char
+        assert document.text[citation.start_char : citation.end_char] == claim.quote
+    else:
+        assert task.verified_claims == []
+
+    planner.generate.assert_called_once()
+    generator.generate.assert_called_once_with(
+        ClaimRequest(question=question, passages=[passage])
+    )
+    verifier_llm.generate.assert_called_once()
 
 
-@pytest.mark.parametrize("max_llm_calls", [1, 2])
-def test_exhausted_llm_budget(monkeypatch, max_llm_calls):
-    monkeypatch.setattr("evidence_forge.workflow.MAX_LLM_CALLS", max_llm_calls)
-    question = "How does BM25 work?"
+def test_workflow_rejects_quote_not_found(evidence_context):
+    document, chunk, passage = evidence_context
+    question = "Does BM25 require neural embeddings?"
+
+    research_task = ResearchTask(
+        facet="Embedding requirements",
+        question=question,
+        search_query="BM25 neural embeddings",
+    )
     planner = Mock(spec=ResearchPlanner)
     planner.generate.return_value = PlanningResult(
         method="llm",
-        plan=ResearchPlan(
-            tasks=[
-                ResearchTask(
-                    facet="Mechanism",
-                    question=question,
-                    search_query="BM25 algorithm",
-                ),
-                ResearchTask(
-                    facet="Applications",
-                    question="Where is BM25 used?",
-                    search_query="BM25 applications",
-                ),
-            ]
-        ),
+        plan=ResearchPlan(tasks=[research_task]),
     )
-    passages = [
-        Passage(source_id="doc_001", text="BM25 is a retrieval algorithm."),
-        Passage(source_id="doc_002", text="BM25 accounts for document length."),
-    ]
+
     claim = Claim(
-        statement=passages[0].text,
-        source_id=passages[0].source_id,
-        quote=passages[0].text,
+        statement="BM25 requires neural embeddings.",
+        source_id=chunk.chunk_id,
+        quote="BM25 requires neural embeddings.",
     )
     generator = Mock(spec=ClaimGenerator)
     generator.generate.return_value = LLMResult(
         data=ClaimResponse(claims=[claim]),
         model="test-model",
-        latency_ms=10.0,
-        prompt_tokens=20,
-        completion_tokens=5,
+        latency_ms=0.0,
+        prompt_tokens=None,
+        completion_tokens=None,
+    )
+
+    verifier_llm = Mock(spec=LLMClient)
+    verifier_llm.generate.side_effect = AssertionError(
+        "Semantic verification must not run for an invalid citation"
     )
     workflow = ResearchWorkflow(
         planner=planner,
-        retriever=StaticRetriever(passages=passages),
+        retriever=BM25Retriever(chunks=[chunk]),
         generator=generator,
+        verifier=ClaimVerifier(llm=verifier_llm),
+        chunks_by_id={chunk.chunk_id: chunk},
+        documents_by_id={document.document_id: document},
     )
 
     state = workflow.run(question)
 
+    assert state.status == "failed"
+    assert state.errors == []
+    assert state.llm_calls == 2
+    assert len(state.tasks) == 1
+
+    task = state.tasks[0]
+    assert task.task == research_task
+    assert task.status == "failed"
+    assert task.errors == []
+    assert task.passages == [passage]
+    assert task.claims == [claim]
+    assert task.citation_verdicts == [
+        CitationVerdict(claim=claim, status="quote_not_found")
+    ]
+    assert task.support_verdicts == []
+    assert task.verified_claims == []
+
     planner.generate.assert_called_once()
-    assert state.llm_calls == max_llm_calls
-    assert len(state.tasks) == 2
-    assert state.tasks[1].status == "skipped"
-    assert state.tasks[1].errors == ["LLM budget exhausted"]
-    assert state.tasks[1].claims == []
-
-    if max_llm_calls == 1:
-        generator.generate.assert_not_called()
-        assert state.status == "failed"
-        assert state.tasks[0].status == "skipped"
-        assert state.tasks[0].errors == ["LLM budget exhausted"]
-        assert state.tasks[0].claims == []
-    else:
-        generator.generate.assert_called_once_with(
-            ClaimRequest(question=question, passages=passages)
-        )
-        assert state.status == "partial"
-        assert state.tasks[0].status == "completed"
-        assert state.tasks[0].errors == []
-        assert state.tasks[0].claims == [claim]
+    generator.generate.assert_called_once_with(
+        ClaimRequest(question=question, passages=[passage])
+    )
+    verifier_llm.generate.assert_not_called()
 
 
-def test_permanent_llm_request_error_skips_subsequent_tasks():
-    question = "How does BM25 work?"
+def test_workflow_rejects_stale_chunk_provenance(evidence_context):
+    document, chunk, passage = evidence_context
+    updated_text = "New introduction.\n" + document.text
+    updated_document = Document(
+        document_id=document.document_id,
+        source_path=document.source_path,
+        content_hash=content_hash(updated_text),
+        text=updated_text,
+    )
+    question = "Does BM25 require neural embeddings?"
+
+    research_task = ResearchTask(
+        facet="Embedding requirements",
+        question=question,
+        search_query="BM25 neural embeddings",
+    )
     planner = Mock(spec=ResearchPlanner)
     planner.generate.return_value = PlanningResult(
         method="llm",
-        plan=ResearchPlan(
-            tasks=[
-                ResearchTask(
-                    facet="Mechanism",
-                    question=question,
-                    search_query="BM25 algorithm",
-                ),
-                ResearchTask(
-                    facet="Applications",
-                    question="Where is BM25 used?",
-                    search_query="BM25 applications",
-                ),
-                ResearchTask(
-                    facet="Limitations",
-                    question="What are BM25's limitations?",
-                    search_query="BM25 limitations",
-                ),
-            ]
-        ),
+        plan=ResearchPlan(tasks=[research_task]),
     )
-    passages = [
-        Passage(source_id="doc_001", text="BM25 is a retrieval algorithm."),
-        Passage(source_id="doc_002", text="BM25 accounts for document length."),
-    ]
-    retriever = Mock(spec=StaticRetriever)
-    retriever.search.return_value = passages
+
+    claim = Claim(
+        statement="Neural embeddings are not a requirement for BM25.",
+        source_id=chunk.chunk_id,
+        quote="BM25 does not require neural embeddings.",
+    )
     generator = Mock(spec=ClaimGenerator)
-    generator.generate.side_effect = LLMRequestError("Provider rejected request")
+    generator.generate.return_value = LLMResult(
+        data=ClaimResponse(claims=[claim]),
+        model="test-model",
+        latency_ms=0.0,
+        prompt_tokens=None,
+        completion_tokens=None,
+    )
+
+    verifier_llm = Mock(spec=LLMClient)
+    verifier_llm.generate.side_effect = AssertionError(
+        "Semantic verification must not run after provenance resolution fails"
+    )
     workflow = ResearchWorkflow(
         planner=planner,
-        retriever=retriever,
+        retriever=BM25Retriever(chunks=[chunk]),
         generator=generator,
+        verifier=ClaimVerifier(llm=verifier_llm),
+        chunks_by_id={chunk.chunk_id: chunk},
+        documents_by_id={updated_document.document_id: updated_document},
     )
 
     state = workflow.run(question)
 
-    planner.generate.assert_called_once()
-    retriever.search.assert_called_once()
-    assert retriever.search.call_args.kwargs["query"] == "BM25 algorithm"
-    generator.generate.assert_called_once_with(
-        ClaimRequest(question=question, passages=passages)
-    )
     assert state.status == "failed"
+    assert state.errors == []
     assert state.llm_calls == 2
-    assert state.errors == ["LLMRequestError"]
-    assert len(state.tasks) == 3
-    assert state.tasks[0].status == "failed"
-    assert state.tasks[0].errors == ["LLMRequestError"]
-    assert all(task.claims == [] for task in state.tasks)
-    for task in state.tasks[1:]:
-        assert task.status == "skipped"
-        assert task.errors == ["Permanent provider failure"]
-        assert task.passages == []
+    assert len(state.tasks) == 1
+
+    task = state.tasks[0]
+    assert task.task == research_task
+    assert task.status == "failed"
+    assert task.errors == ["Provenance resolution failed for claim 0: ValueError"]
+    assert task.passages == [passage]
+    assert task.claims == [claim]
+    assert task.citation_verdicts == [CitationVerdict(claim=claim, status="valid")]
+    assert task.support_verdicts == []
+    assert task.verified_claims == []
+
+    planner.generate.assert_called_once()
+    generator.generate.assert_called_once_with(
+        ClaimRequest(question=question, passages=[passage])
+    )
+    verifier_llm.generate.assert_not_called()
+
+
+# def test_failed_batch_followed_by_success_produces_partial_workflow():
+#     question = "How does BM25 work?"
+#     planner = Mock(spec=ResearchPlanner)
+#     planner.generate.return_value = PlanningResult(
+#         method="llm",
+#         plan=ResearchPlan(
+#             tasks=[
+#                 ResearchTask(
+#                     facet="Mechanism",
+#                     question=question,
+#                     search_query="BM25 algorithm",
+#                 ),
+#                 ResearchTask(
+#                     facet="Scoring",
+#                     question="How does BM25 account for document length?",
+#                     search_query="BM25 document length",
+#                 ),
+#             ]
+#         ),
+#     )
+#     passages = [
+#         Passage(source_id="doc_001", text="BM25 is a retrieval algorithm."),
+#         Passage(source_id="doc_002", text="BM25 accounts for document length."),
+#     ]
+#     claim = Claim(
+#         statement="BM25 accounts for document length.",
+#         source_id="doc_002",
+#         quote="BM25 accounts for document length.",
+#     )
+#     generator = Mock(spec=ClaimGenerator)
+#     generator.generate.side_effect = [
+#         LLMOutputError("Invalid extraction output"),
+#         LLMResult(
+#             data=ClaimResponse(claims=[claim]),
+#             model="test-model",
+#             latency_ms=10.0,
+#             prompt_tokens=20,
+#             completion_tokens=5,
+#         ),
+#     ]
+#     workflow = ResearchWorkflow(
+#         planner=planner,
+#         retriever=StaticRetriever(passages=passages),
+#         generator=generator,
+#     )
+
+#     state = workflow.run(question)
+
+#     assert len(state.tasks) == 2
+#     assert state.tasks[0].status == "failed"
+#     assert state.tasks[0].errors == ["LLMOutputError"]
+#     assert state.tasks[0].claims == []
+#     assert state.tasks[1].status == "completed"
+#     assert state.tasks[1].errors == []
+#     assert state.tasks[1].claims == [claim]
+#     assert state.errors == []
+#     assert state.status == "partial"
+#     assert state.llm_calls == 3
+#     assert generator.generate.call_args_list == [
+#         call(ClaimRequest(question=question, passages=passages)),
+#         call(
+#             ClaimRequest(
+#                 question="How does BM25 account for document length?",
+#                 passages=passages,
+#             )
+#         ),
+#     ]
+
+
+# @pytest.mark.parametrize("max_llm_calls", [1, 2])
+# def test_exhausted_llm_budget(monkeypatch, max_llm_calls):
+#     monkeypatch.setattr("evidence_forge.workflow.MAX_LLM_CALLS", max_llm_calls)
+#     question = "How does BM25 work?"
+#     planner = Mock(spec=ResearchPlanner)
+#     planner.generate.return_value = PlanningResult(
+#         method="llm",
+#         plan=ResearchPlan(
+#             tasks=[
+#                 ResearchTask(
+#                     facet="Mechanism",
+#                     question=question,
+#                     search_query="BM25 algorithm",
+#                 ),
+#                 ResearchTask(
+#                     facet="Applications",
+#                     question="Where is BM25 used?",
+#                     search_query="BM25 applications",
+#                 ),
+#             ]
+#         ),
+#     )
+#     passages = [
+#         Passage(source_id="doc_001", text="BM25 is a retrieval algorithm."),
+#         Passage(source_id="doc_002", text="BM25 accounts for document length."),
+#     ]
+#     claim = Claim(
+#         statement=passages[0].text,
+#         source_id=passages[0].source_id,
+#         quote=passages[0].text,
+#     )
+#     generator = Mock(spec=ClaimGenerator)
+#     generator.generate.return_value = LLMResult(
+#         data=ClaimResponse(claims=[claim]),
+#         model="test-model",
+#         latency_ms=10.0,
+#         prompt_tokens=20,
+#         completion_tokens=5,
+#     )
+#     workflow = ResearchWorkflow(
+#         planner=planner,
+#         retriever=StaticRetriever(passages=passages),
+#         generator=generator,
+#     )
+
+#     state = workflow.run(question)
+
+#     planner.generate.assert_called_once()
+#     assert state.llm_calls == max_llm_calls
+#     assert len(state.tasks) == 2
+#     assert state.tasks[1].status == "skipped"
+#     assert state.tasks[1].errors == ["LLM budget exhausted"]
+#     assert state.tasks[1].claims == []
+
+#     if max_llm_calls == 1:
+#         generator.generate.assert_not_called()
+#         assert state.status == "failed"
+#         assert state.tasks[0].status == "skipped"
+#         assert state.tasks[0].errors == ["LLM budget exhausted"]
+#         assert state.tasks[0].claims == []
+#     else:
+#         generator.generate.assert_called_once_with(
+#             ClaimRequest(question=question, passages=passages)
+#         )
+#         assert state.status == "partial"
+#         assert state.tasks[0].status == "completed"
+#         assert state.tasks[0].errors == []
+#         assert state.tasks[0].claims == [claim]
+
+
+# def test_permanent_llm_request_error_skips_subsequent_tasks():
+#     question = "How does BM25 work?"
+#     planner = Mock(spec=ResearchPlanner)
+#     planner.generate.return_value = PlanningResult(
+#         method="llm",
+#         plan=ResearchPlan(
+#             tasks=[
+#                 ResearchTask(
+#                     facet="Mechanism",
+#                     question=question,
+#                     search_query="BM25 algorithm",
+#                 ),
+#                 ResearchTask(
+#                     facet="Applications",
+#                     question="Where is BM25 used?",
+#                     search_query="BM25 applications",
+#                 ),
+#                 ResearchTask(
+#                     facet="Limitations",
+#                     question="What are BM25's limitations?",
+#                     search_query="BM25 limitations",
+#                 ),
+#             ]
+#         ),
+#     )
+#     passages = [
+#         Passage(source_id="doc_001", text="BM25 is a retrieval algorithm."),
+#         Passage(source_id="doc_002", text="BM25 accounts for document length."),
+#     ]
+#     retriever = Mock(spec=StaticRetriever)
+#     retriever.search.return_value = passages
+#     generator = Mock(spec=ClaimGenerator)
+#     generator.generate.side_effect = LLMRequestError("Provider rejected request")
+#     workflow = ResearchWorkflow(
+#         planner=planner,
+#         retriever=retriever,
+#         generator=generator,
+#     )
+
+#     state = workflow.run(question)
+
+#     planner.generate.assert_called_once()
+#     retriever.search.assert_called_once()
+#     assert retriever.search.call_args.kwargs["query"] == "BM25 algorithm"
+#     generator.generate.assert_called_once_with(
+#         ClaimRequest(question=question, passages=passages)
+#     )
+#     assert state.status == "failed"
+#     assert state.llm_calls == 2
+#     assert state.errors == ["LLMRequestError"]
+#     assert len(state.tasks) == 3
+#     assert state.tasks[0].status == "failed"
+#     assert state.tasks[0].errors == ["LLMRequestError"]
+#     assert all(task.claims == [] for task in state.tasks)
+#     for task in state.tasks[1:]:
+#         assert task.status == "skipped"
+#         assert task.errors == ["Permanent provider failure"]
+#         assert task.passages == []

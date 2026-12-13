@@ -123,10 +123,6 @@ class ResearchWorkflow:
 
         else:
             task_state.status = "completed"
-
-        task_state.claims.extend(result.data.claims)
-        task_state.status = "completed"
-        
         
         
 

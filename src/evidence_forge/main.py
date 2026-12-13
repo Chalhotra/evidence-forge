@@ -171,7 +171,7 @@ def main() -> None:
     chunks = [chunk for document in documents for chunk in chunk_document(document)]
     
     chunks_by_id = {chunk.chunk_id: chunk for chunk in chunks}
-    documents_by_id = {document.document_id for document in documents}
+    documents_by_id = {document.document_id: document for document in documents}
     
     workflow = ResearchWorkflow(
     planner=ResearchPlanner(llm),
