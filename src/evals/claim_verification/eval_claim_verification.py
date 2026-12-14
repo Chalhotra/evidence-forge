@@ -21,13 +21,14 @@ def prepare_case(case: dict):
 
     return claim, verdict
 
+
 from evals.claim_verification.lexical_baseline import lexical_support
+from evidence_forge.claim_verifier import ClaimVerifier
 from evidence_forge.errors import LLMError
 from evidence_forge.schemas import (
     SupportCheck,
     SupportRequest,
 )
-from evidence_forge.claim_verifier import ClaimVerifier
 
 
 def run_evals(
@@ -75,29 +76,27 @@ def run_evals(
         )
 
     for start in range(0, len(pending), batch_size):
-        batch = pending[start:start + batch_size]
+        batch = pending[start : start + batch_size]
 
         try:
-            result = verifier.verify(
-                SupportRequest(checks=batch)
-            )
+            result = verifier.verify(SupportRequest(checks=batch))
 
         except LLMError as exc:
             calls.append({"error": type(exc).__name__})
 
             for check in batch:
-                results[check.claim_id]["error"] = (
-                    type(exc).__name__
-                )
+                results[check.claim_id]["error"] = type(exc).__name__
 
             continue
 
-        calls.append({
-            "model": result.model,
-            "latency_ms": result.latency_ms,
-            "prompt_tokens": result.prompt_tokens,
-            "completion_tokens": result.completion_tokens,
-        })
+        calls.append(
+            {
+                "model": result.model,
+                "latency_ms": result.latency_ms,
+                "prompt_tokens": result.prompt_tokens,
+                "completion_tokens": result.completion_tokens,
+            }
+        )
 
         for verdict in result.data.verdicts:
             row = results[verdict.claim_id]
@@ -110,8 +109,8 @@ def run_evals(
         "cases": results,
         "calls": calls,
     }
-    
-    
+
+
 def calculate_metrics(
     results: list[dict],
     acceptance_key: str,
@@ -144,7 +143,6 @@ def calculate_metrics(
         "false_acceptance_rate": ratio(fp, fp + tn),
         "false_rejection_rate": ratio(fn, fn + tp),
     }
-    
 
 
 def summarize_verification(report: dict) -> dict:
@@ -153,7 +151,8 @@ def summarize_verification(report: dict) -> dict:
     semantic_cases = [
         row
         for row in results
-        if row["expected"] in {
+        if row["expected"]
+        in {
             "supported",
             "contradicted",
             "insufficient_evidence",
@@ -167,15 +166,18 @@ def summarize_verification(report: dict) -> dict:
                 row["citation_status"]
                 == (
                     row["expected"]
-                    if row["expected"] in {
+                    if row["expected"]
+                    in {
                         "unknown_source",
                         "quote_not_found",
                     }
                     else "valid"
                 )
                 for row in results
-            ) / len(results)
-            if results else None
+            )
+            / len(results)
+            if results
+            else None
         ),
         "lexical": calculate_metrics(
             semantic_cases,
@@ -190,14 +192,10 @@ def summarize_verification(report: dict) -> dict:
             "llm_accepted",
         ),
         "llm_calls": len(report["calls"]),
-        "evaluation_errors": sum(
-            row["error"] is not None
-            for row in results
-        ),
+        "evaluation_errors": sum(row["error"] is not None for row in results),
     }
-    
-    
-    
+
+
 import json
 import os
 from pathlib import Path
@@ -239,9 +237,7 @@ def main():
     report["lexical_threshold"] = 0.6
     report["summary"] = summarize_verification(report)
 
-    output_dir = (
-        Path(__file__).parent / "verification_results"
-    )
+    output_dir = Path(__file__).parent / "verification_results"
 
     path = save_recording(report, output_dir)
 

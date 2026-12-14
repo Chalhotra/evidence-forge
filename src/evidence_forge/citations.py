@@ -41,6 +41,7 @@ def verify_citations(
 
     return verdicts
 
+
 def resolve_citation(
     verdict: CitationVerdict,
     chunks_by_id: dict[str, Chunk],
@@ -58,8 +59,7 @@ def resolve_citation(
     if (
         chunk.source_path != document.source_path
         or chunk.end_char > len(document.text)
-        or document.text[chunk.start_char:chunk.end_char]
-        != chunk.text
+        or document.text[chunk.start_char : chunk.end_char] != chunk.text
     ):
         raise ValueError("Chunk provenance mismatch")
 

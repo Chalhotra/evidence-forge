@@ -1,12 +1,22 @@
+from evidence_forge.citations import resolve_citation, verify_citations
 from evidence_forge.claim_verifier import ClaimVerifier
 from evidence_forge.config import MAX_LLM_CALLS, MAX_PASSAGES_PER_TASK
 from evidence_forge.errors import LLMError, LLMRequestError
 from evidence_forge.generator import ClaimGenerator
 from evidence_forge.planner import ResearchPlanner
 from evidence_forge.retriever import Retriever
-from evidence_forge.schemas import Chunk, ClaimRequest, Document, ResearchRequest, ResolvedCitation, SupportCheck, SupportRequest, VerifiedClaim
+from evidence_forge.schemas import (
+    Chunk,
+    ClaimRequest,
+    Document,
+    ResearchRequest,
+    ResolvedCitation,
+    SupportCheck,
+    SupportRequest,
+    VerifiedClaim,
+)
 from evidence_forge.states import ResearchState, TaskState
-from evidence_forge.citations import verify_citations, resolve_citation
+
 
 class ResearchWorkflow:
     def __init__(
@@ -115,40 +125,29 @@ class ResearchWorkflow:
         elif not task_state.verified_claims:
             task_state.status = "failed"
 
-        elif (
-            len(task_state.verified_claims)
-            < len(task_state.claims)
-        ):
+        elif len(task_state.verified_claims) < len(task_state.claims):
             task_state.status = "partial"
 
         else:
             task_state.status = "completed"
-        
-        
 
     def _finalize(self, state: ResearchState) -> None:
-        if not any(
-            task.verified_claims
-            for task in state.tasks
-        ):
+        if not any(task.verified_claims for task in state.tasks):
             state.status = "failed"
 
         elif all(
-            task.status == "completed"
-            and task.verified_claims
-            for task in state.tasks
+            task.status == "completed" and task.verified_claims for task in state.tasks
         ):
             state.status = "completed"
 
         else:
             state.status = "partial"
-            
-   
+
     def _verify_task_claims(
-    self,
-    task_state: TaskState,
-    state: ResearchState,
-) -> None:
+        self,
+        task_state: TaskState,
+        state: ResearchState,
+    ) -> None:
 
         task_state.citation_verdicts = verify_citations(
             claims=task_state.claims,
@@ -157,9 +156,7 @@ class ResearchWorkflow:
 
         resolved: dict[int, ResolvedCitation] = {}
 
-        for index, verdict in enumerate(
-            task_state.citation_verdicts
-        ):
+        for index, verdict in enumerate(task_state.citation_verdicts):
             if verdict.status != "valid":
                 continue
 
@@ -181,20 +178,16 @@ class ResearchWorkflow:
 
         if not resolved:
             return
-    
+
         if state.llm_calls >= MAX_LLM_CALLS:
-            task_state.errors.append(
-                "LLM budget exhausted before verification"
-            )
+            task_state.errors.append("LLM budget exhausted before verification")
             return
 
         request = SupportRequest(
             checks=[
                 SupportCheck(
                     claim_id=index,
-                    statement=task_state.citation_verdicts[
-                        index
-                    ].claim.statement,
+                    statement=task_state.citation_verdicts[index].claim.statement,
                     evidence=citation.quote,
                 )
                 for index, citation in resolved.items()
@@ -206,7 +199,7 @@ class ResearchWorkflow:
         result = self.verifier.verify(request)
 
         task_state.support_verdicts = result.data.verdicts
-        
+
         for verdict in task_state.support_verdicts:
             if verdict.status != "supported":
                 continue

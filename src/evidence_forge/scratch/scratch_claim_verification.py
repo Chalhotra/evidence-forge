@@ -104,7 +104,7 @@ def main() -> None:
         print(f"Actual: {verdict.status}")
         print(f"Reason: {verdict.reason}")
         print(f"Result: {'PASS' if passed else 'FAIL'}")
-    
+
     print(result.data.model_dump_json(indent=2))
     print(result.latency_ms)
     print(result.prompt_tokens)

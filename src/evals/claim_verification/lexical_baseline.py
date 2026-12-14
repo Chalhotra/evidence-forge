@@ -2,7 +2,6 @@ import re
 
 from evidence_forge.tokenization import tokenize
 
-
 NEGATIONS = {
     "not",
     "no",
@@ -34,9 +33,6 @@ def lexical_support(
     if claim_terms & NEGATIONS != evidence_terms & NEGATIONS:
         return False
 
-    overlap = (
-        len(claim_terms & evidence_terms)
-        / len(claim_terms)
-    )
+    overlap = len(claim_terms & evidence_terms) / len(claim_terms)
 
     return overlap >= threshold

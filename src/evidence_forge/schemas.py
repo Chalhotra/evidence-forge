@@ -97,6 +97,7 @@ class CitationVerdict(StrictModel):
         "quote_not_found",
     ]
 
+
 # I'm very skeptical about the below separate class being created, but I'll just go with whatever gpt says for now :/
 class ResolvedCitation(StrictModel):
     source_id: str
@@ -110,11 +111,10 @@ class ResolvedCitation(StrictModel):
     @model_validator(mode="after")
     def validate_offsets(self) -> Self:
         if self.end_char - self.start_char != len(self.quote):
-            raise ValueError(
-                "Citation offsets must match quotation length"
-            )
+            raise ValueError("Citation offsets must match quotation length")
 
         return self
+
 
 class SupportCheck(StrictModel):
     claim_id: int = Field(ge=0)
@@ -138,8 +138,49 @@ class SupportVerdict(StrictModel):
 
 class SupportResponse(StrictModel):
     verdicts: list[SupportVerdict]
-    
-    
+
+
 class VerifiedClaim(StrictModel):
     claim: Claim
     citation: ResolvedCitation
+
+
+class ReportSentence(StrictModel):
+    text: str
+    evidence_ids: list[str] = Field(min_length=1)
+
+    @field_validator("evidence_ids")
+    @classmethod
+    def validate_evidence_ids(cls, value: list[str]) -> list[str]:
+        if any(not evidence_id.strip() for evidence_id in value):
+            raise ValueError("Evidence IDs cannot be blank")
+
+        if len(value) != len(set(value)):
+            raise ValueError("Evidence IDs must be unique")
+
+        return value
+
+
+class ReportSection(StrictModel):
+    task_id: str
+    title: str
+    sentences: list[
+        ReportSentence
+    ]  # notice that we do not require sentences to be non empty because it could so happen that for a particular subtask there is no supporting evidence and hence no claims made
+
+
+class ResearchReport(StrictModel):
+    question: str
+    status: Literal["completed", "partial", "failed"]
+    sections: list[ReportSection]
+    evidence: dict[str, VerifiedClaim]
+
+    @model_validator(mode="after")
+    def validate_references(self) -> Self:
+        for section in self.sections:
+            for sentence in section.sentences:
+                for evidence_id in sentence.evidence_ids:
+                    if evidence_id not in self.evidence:
+                        raise ValueError(f"Unknown evidence ID: {evidence_id}")
+
+        return self

@@ -187,3 +187,48 @@ Continue one small, testable milestone at a time. Explain what, why, execution f
 - Source provenance resolution.
 - Claim support verification.
 - Verified evidence for report synthesis.
+
+## Day 4 — Citation and Claim Verification
+
+### Implemented
+
+- Deterministic citation verification.
+- Exact quotation and source identifier validation.
+- Evidence provenance resolution.
+- Absolute quotation offsets and source content hashes.
+- Structured semantic verification schemas.
+- Batched LLM-based claim support verification.
+- Verification response identifier validation.
+- Workflow-level verification enforcement.
+- Fail-closed claim acceptance.
+- Updated execution budgets and terminal states.
+- Adversarial verification evaluation dataset.
+- Deterministic lexical verification baseline.
+- Verification evaluation metrics and recordings.
+
+### Architectural decisions
+
+- Perform deterministic checks before LLM verification.
+- Verify multiple claims in one call per research task.
+- Evaluate support against the exact cited quotation.
+- Preserve original claims and all verification verdicts.
+- Expose only verified_claims to report generation.
+- Limit research execution to 11 logical LLM calls.
+
+### Known limitations
+
+- Semantic verification remains probabilistic.
+- Generator and verifier use the same model.
+- Short quotations may lack sufficient context.
+- Source authenticity does not establish source reliability.
+- Verified claims do not establish complete question coverage.
+- Final report synthesis has not yet been implemented.
+- Verification evaluation dataset is small.
+
+### Next
+
+- Report and section schemas.
+- Deterministic grounded report generation.
+- LLM-assisted report synthesis.
+- Final report verification.
+- Markdown export.

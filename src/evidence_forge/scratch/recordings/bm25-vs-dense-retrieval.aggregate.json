@@ -1,0 +1,102 @@
+{
+  "question": "Compare BM25 and dense retrieval.",
+  "task_evidence": [
+    {
+      "task_id": "T001",
+      "title": "Mechanism",
+      "question": "What are the fundamental algorithmic differences between BM25 and dense retrieval methods?",
+      "evidence_ids": [
+        "E001",
+        "E002"
+      ]
+    },
+    {
+      "task_id": "T002",
+      "title": "Effectiveness",
+      "question": "How do BM25 and dense retrieval compare in retrieval effectiveness across standard benchmark datasets?",
+      "evidence_ids": [
+        "E003"
+      ]
+    },
+    {
+      "task_id": "T003",
+      "title": "Computational Efficiency",
+      "question": "What are the differences in computational cost and scalability between BM25 and dense retrieval?",
+      "evidence_ids": [
+        "E004"
+      ]
+    },
+    {
+      "task_id": "T004",
+      "title": "Application Suitability",
+      "question": "In which information retrieval scenarios is BM25 preferred over dense retrieval, and vice versa?",
+      "evidence_ids": []
+    }
+  ],
+  "evidence_by_id": {
+    "E001": {
+      "claim": {
+        "statement": "BM25 is a sparse lexical ranking function used to estimate the relevance of a document to a query.",
+        "source_id": "bm25.md:0:141",
+        "quote": "BM25 is a sparse lexical ranking function used to estimate the relevance of a document to a query."
+      },
+      "citation": {
+        "source_id": "bm25.md:0:141",
+        "document_id": "bm25.md",
+        "source_path": "bm25.md",
+        "content_hash": "feed78a3b7f35ff720f2aa1afffa888117360fde68cf25b3979eda5ffd6466b1",
+        "quote": "BM25 is a sparse lexical ranking function used to estimate the relevance of a document to a query.",
+        "start_char": 43,
+        "end_char": 141
+      }
+    },
+    "E002": {
+      "claim": {
+        "statement": "Dense retrieval represents queries and documents as numerical vectors called embeddings.",
+        "source_id": "dense_retrieval.md:0:140",
+        "quote": "Dense retrieval represents queries and documents as numerical vectors called embeddings."
+      },
+      "citation": {
+        "source_id": "dense_retrieval.md:0:140",
+        "document_id": "dense_retrieval.md",
+        "source_path": "dense_retrieval.md",
+        "content_hash": "99190aa707b230f61a01234bd53fdd69c738c73278fad8c7965de8e4eb472af1",
+        "quote": "Dense retrieval represents queries and documents as numerical vectors called embeddings.",
+        "start_char": 52,
+        "end_char": 140
+      }
+    },
+    "E003": {
+      "claim": {
+        "statement": "BM25-only, dense-only, and hybrid retrieval are compared on identical relevance judgments.",
+        "source_id": "hybrid_retrieval.md:2286:2386",
+        "quote": "Compare BM25-only, dense-only, and hybrid retrieval on identical relevance judgments."
+      },
+      "citation": {
+        "source_id": "hybrid_retrieval.md:2286:2386",
+        "document_id": "hybrid_retrieval.md",
+        "source_path": "hybrid_retrieval.md",
+        "content_hash": "6f386cee1f0ef4eaf59cf072b0882971464ea28a1e3093b72ed994dede5bc368",
+        "quote": "Compare BM25-only, dense-only, and hybrid retrieval on identical relevance judgments.",
+        "start_char": 2301,
+        "end_char": 2386
+      }
+    },
+    "E004": {
+      "claim": {
+        "statement": "BM25 does not require an embedding model or a vector index, unlike dense retrieval.",
+        "source_id": "bm25.md:212:304",
+        "quote": "Unlike dense retrieval, standard BM25 does not require an embedding model or a vector index."
+      },
+      "citation": {
+        "source_id": "bm25.md:212:304",
+        "document_id": "bm25.md",
+        "source_path": "bm25.md",
+        "content_hash": "feed78a3b7f35ff720f2aa1afffa888117360fde68cf25b3979eda5ffd6466b1",
+        "quote": "Unlike dense retrieval, standard BM25 does not require an embedding model or a vector index.",
+        "start_char": 212,
+        "end_char": 304
+      }
+    }
+  }
+}

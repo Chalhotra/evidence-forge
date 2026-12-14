@@ -169,18 +169,18 @@ def main() -> None:
     )
 
     chunks = [chunk for document in documents for chunk in chunk_document(document)]
-    
+
     chunks_by_id = {chunk.chunk_id: chunk for chunk in chunks}
     documents_by_id = {document.document_id: document for document in documents}
-    
+
     workflow = ResearchWorkflow(
-    planner=ResearchPlanner(llm),
-    retriever=retriever,
-    generator=ClaimGenerator(llm),
-    verifier=ClaimVerifier(llm),
-    chunks_by_id=chunks_by_id,
-    documents_by_id=documents_by_id,
-)
+        planner=ResearchPlanner(llm),
+        retriever=retriever,
+        generator=ClaimGenerator(llm),
+        verifier=ClaimVerifier(llm),
+        chunks_by_id=chunks_by_id,
+        documents_by_id=documents_by_id,
+    )
 
     state = workflow.run(question=args.question)
 
@@ -201,7 +201,6 @@ def main() -> None:
         for passage in task_state.passages:
             print(f"  - {passage.source_id}")
 
-
         print(f"Generated claims: {len(task_state.claims)}")
         print(f"Verified claims: {len(task_state.verified_claims)}")
 
@@ -212,20 +211,14 @@ def main() -> None:
             print(f"\n- {claim.statement}")
             print(f"  Source: {citation.source_path}")
             print(f"  Quote: {citation.quote}")
-            print(
-                f"  Offsets: "
-                f"[{citation.start_char}:{citation.end_char}]"
-            )
+            print(f"  Offsets: [{citation.start_char}:{citation.end_char}]")
         for verdict in task_state.citation_verdicts:
             if verdict.status != "valid":
                 print(f"Citation rejected: {verdict.status}")
 
         for verdict in task_state.support_verdicts:
             if verdict.status != "supported":
-                print(
-                    f"Claim {verdict.claim_id} rejected: "
-                    f"{verdict.reason}"
-                )
+                print(f"Claim {verdict.claim_id} rejected: {verdict.reason}")
 
 
 if __name__ == "__main__":

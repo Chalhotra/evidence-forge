@@ -136,10 +136,7 @@ def test_claims_referencing_empty_passages_list():
 
 @pytest.fixture
 def citation_context():
-    text = (
-        "Introduction.\n"
-        "BM25 uses term frequency saturation."
-    )
+    text = "Introduction.\nBM25 uses term frequency saturation."
 
     document = Document(
         document_id="bm25.md",
@@ -176,15 +173,14 @@ def test_resolve_citation(citation_context):
     assert citation.start_char == 24
     assert citation.end_char == 38
 
-    assert document.text[
-        citation.start_char:citation.end_char
-    ] == verdict.claim.quote
+    assert document.text[citation.start_char : citation.end_char] == verdict.claim.quote
 
     assert citation.document_id == document.document_id
     assert citation.source_path == document.source_path
     assert citation.content_hash == document.content_hash
     assert citation.source_id == chunk.chunk_id
-    
+
+
 def test_invalid_citation_cannot_be_resolved(citation_context):
     document, chunk, verdict = citation_context
 
@@ -199,7 +195,8 @@ def test_invalid_citation_cannot_be_resolved(citation_context):
             {chunk.chunk_id: chunk},
             {document.document_id: document},
         )
-        
+
+
 def test_stale_chunk_provenance_rejected(citation_context):
     document, chunk, verdict = citation_context
 
@@ -208,9 +205,7 @@ def test_stale_chunk_provenance_rejected(citation_context):
     updated_document = Document(
         document_id=document.document_id,
         source_path=document.source_path,
-        content_hash=hashlib.sha256(
-            updated_text.encode("utf-8")
-        ).hexdigest(),
+        content_hash=hashlib.sha256(updated_text.encode("utf-8")).hexdigest(),
         text=updated_text,
     )
 
@@ -219,7 +214,7 @@ def test_stale_chunk_provenance_rejected(citation_context):
             verdict,
             {chunk.chunk_id: chunk},
             {document.document_id: updated_document},
-    )
+        )
 
 
 # def test_appended_document_version_is_rejected(citation_context):

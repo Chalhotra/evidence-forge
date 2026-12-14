@@ -125,7 +125,6 @@ Output:
 """.strip()
 
 
-
 CLAIM_SUPPORT_PROMPT = """
 You are an evidence support verifier.
 
@@ -156,7 +155,6 @@ Rules:
 """.strip()
 
 
-
 def build_plan_messages(request: ResearchRequest) -> list[dict[str, str]]:
     return [
         {"role": "system", "content": RESEARCH_PLANNING_PROMPT},
@@ -169,7 +167,8 @@ def build_claim_messages(request: ClaimRequest) -> list[dict[str, str]]:
         {"role": "system", "content": CLAIM_GENERATION_PROMPT},
         {"role": "user", "content": request.model_dump_json()},
     ]
-    
+
+
 def build_support_messages(
     request: SupportRequest,
 ) -> list[dict[str, str]]:

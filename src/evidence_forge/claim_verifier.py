@@ -16,10 +16,7 @@ class ClaimVerifier:
         request: SupportRequest,
     ) -> LLMResult[SupportResponse]:
 
-        expected_ids = [
-            check.claim_id
-            for check in request.checks
-        ]
+        expected_ids = [check.claim_id for check in request.checks]
 
         if len(expected_ids) != len(set(expected_ids)):
             raise ValueError("Duplicate input claim IDs")
@@ -31,10 +28,7 @@ class ClaimVerifier:
             response_model=SupportResponse,
         )
 
-        returned_ids = [
-            verdict.claim_id
-            for verdict in result.data.verdicts
-        ]
+        returned_ids = [verdict.claim_id for verdict in result.data.verdicts]
 
         if sorted(returned_ids) != sorted(expected_ids):
             raise LLMOutputError(
