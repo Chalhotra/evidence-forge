@@ -1,5 +1,11 @@
 # Evidence Forge
 
+Scratch scripts live in `src/evidence_forge/scratch/`. Their saved workflow
+recording lives in `src/evals/recordings/workflow/bm25-vs-dense-retrieval.json`;
+the aggregation and report-writing scripts load it by default. Generated logs,
+aggregation JSON, latest evaluation results, and timestamped evaluation
+recordings are ignored by Git.
+
 Run a live planner evaluation from the repository root (requires `GROQ_API_KEY`
 in your environment or `.env`):
 

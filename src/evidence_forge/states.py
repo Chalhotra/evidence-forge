@@ -56,6 +56,6 @@ class ResearchState:
     planning_result: PlanningResult | None = None
 
     tasks: list[TaskState] = field(default_factory=list)
-
+    llm_blocked: bool = False
     llm_calls: int = 0
     errors: list[str] = field(default_factory=list)

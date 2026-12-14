@@ -18,14 +18,14 @@ from dotenv import load_dotenv
 from groq import Groq
 from pydantic import TypeAdapter
 
-from evidence_forge.errors import LLMError
+from evidence_forge.errors import LLMError, LLMRequestError
 from evidence_forge.llm import GroqLLMClient
 from evidence_forge.reporting import ReportWriter, aggregate_evidence
 from evidence_forge.states import ResearchState
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_RECORDING = (
-    Path(__file__).with_name("recordings") / "bm25-vs-dense-retrieval.json"
+    ROOT / "src" / "evals" / "recordings" / "workflow" / "bm25-vs-dense-retrieval.json"
 )
 MAX_TOTAL_LLM_CALLS = 13
 
@@ -37,6 +37,11 @@ def main() -> None:
 
     recording = json.loads(args.recording.read_text(encoding="utf-8"))
     state = TypeAdapter(ResearchState).validate_json(json.dumps(recording["state"]))
+
+    if state.llm_blocked:
+        print("Skipping report writing: further LLM requests are blocked.")
+        return
+
     report_evidence = aggregate_evidence(state)
 
     if not report_evidence.evidence_by_id:
@@ -62,6 +67,10 @@ def main() -> None:
         state.llm_calls += 1
         try:
             result = writer.generate(report_evidence)
+        except LLMRequestError as exc:
+            state.llm_blocked = True
+            state.errors.append(type(exc).__name__)
+            raise SystemExit(f"Report writing failed: {exc}") from exc
         except LLMError as exc:
             raise SystemExit(f"Report writing failed: {exc}") from exc
 

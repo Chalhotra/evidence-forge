@@ -232,3 +232,33 @@ Continue one small, testable milestone at a time. Explain what, why, execution f
 - LLM-assisted report synthesis.
 - Final report verification.
 - Markdown export.
+
+## Day 5 — Report Synthesis and Verification
+
+### Implemented
+
+- Structured report and draft schemas
+- Evidence aggregation with report-local identifiers
+- Deterministic report generation
+- Whole-report LLM synthesis
+- Structural draft validation
+- Semantic verification using original quotations
+- Deterministic fallback
+- Markdown and JSON export
+
+### Architectural decisions
+
+- Application-controlled evidence ledger
+- Preserve research tasks without sufficient evidence
+- Reuse the existing semantic verifier
+- Whole-report fallback for the MVP
+- Centralized execution budget in MAX_LLM_CALLS
+- Separate structured data from presentation
+
+### Known limitations
+
+- Semantic verification remains probabilistic
+- Report completeness is not yet quantitatively evaluated
+- Limited corpus and lexical retrieval
+- No persistent execution traces
+- No API or web interface yet

@@ -39,12 +39,17 @@ class ResearchWorkflow:
         request = ResearchRequest(question=question)
         state = ResearchState(question=request.question)
 
+        if state.llm_blocked:
+            self._finalize(state)
+            return state
+
         state.status = "pending"
         state.llm_calls += 1
 
         try:
             state.planning_result = self.planner.generate(request)
         except LLMError as exc:
+            state.llm_blocked = isinstance(exc, LLMRequestError)
             state.status = "failed"
             state.errors.append(type(exc).__name__)
             return state
@@ -63,6 +68,8 @@ class ResearchWorkflow:
         state.status = "running"
 
         for task_state in state.tasks:
+            if state.llm_blocked:
+                break
             self._execute_task(task_state, state)
 
         self._finalize(state)
@@ -75,7 +82,7 @@ class ResearchWorkflow:
         state: ResearchState,
     ) -> None:
 
-        if "LLMRequestError" in state.errors:
+        if state.llm_blocked:
             task_state.status = "skipped"
             task_state.errors.append("Permanent provider failure")
             return
@@ -109,6 +116,7 @@ class ResearchWorkflow:
             self._verify_task_claims(task_state, state)
 
         except LLMRequestError as exc:
+            state.llm_blocked = True
             task_state.status = "failed"
             task_state.errors.append(type(exc).__name__)
             state.errors.append(type(exc).__name__)
@@ -117,6 +125,9 @@ class ResearchWorkflow:
         except LLMError as exc:
             task_state.status = "failed"
             task_state.errors.append(type(exc).__name__)
+            return
+
+        if state.llm_blocked:
             return
 
         if not task_state.claims:
@@ -132,10 +143,16 @@ class ResearchWorkflow:
             task_state.status = "completed"
 
     def _finalize(self, state: ResearchState) -> None:
+        if state.llm_blocked:
+            for task_state in state.tasks:
+                if task_state.status == "pending":
+                    task_state.status = "skipped"
+                    task_state.errors.append("Permanent provider failure")
+
         if not any(task.verified_claims for task in state.tasks):
             state.status = "failed"
 
-        elif all(
+        elif not state.llm_blocked and all(
             task.status == "completed" and task.verified_claims for task in state.tasks
         ):
             state.status = "completed"
@@ -148,6 +165,11 @@ class ResearchWorkflow:
         task_state: TaskState,
         state: ResearchState,
     ) -> None:
+
+        if state.llm_blocked:
+            task_state.status = "skipped"
+            task_state.errors.append("Permanent provider failure")
+            return
 
         task_state.citation_verdicts = verify_citations(
             claims=task_state.claims,
@@ -196,7 +218,11 @@ class ResearchWorkflow:
 
         state.llm_calls += 1
 
-        result = self.verifier.verify(request)
+        try:
+            result = self.verifier.verify(request)
+        except LLMRequestError:
+            state.llm_blocked = True
+            raise
 
         task_state.support_verdicts = result.data.verdicts
 

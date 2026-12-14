@@ -13,6 +13,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+.hypothesis/
 .tox/
 .nox/
 build/
@@ -25,9 +26,14 @@ dist/
 htmlcov/
 coverage.xml
 
-# Generated evaluation output
-/src/evals/results.json
-/src/evals/recordings/evaluation-*.json
+# Logs and generated evaluation output
+*.log
+/src/evals/**/results.json
+/src/evals/**/recordings/evaluation-*.json
+/src/evals/**/*.aggregate.json
+
+# Local Codex configuration
+/.codex/
 
 # Editor and operating system files
 .idea/

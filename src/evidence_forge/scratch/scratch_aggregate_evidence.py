@@ -22,8 +22,9 @@ from evidence_forge.reporting import (
 )
 from evidence_forge.states import ResearchState
 
+ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_RECORDING = (
-    Path(__file__).with_name("recordings") / "bm25-vs-dense-retrieval.json"
+    ROOT / "src" / "evals" / "recordings" / "workflow" / "bm25-vs-dense-retrieval.json"
 )
 logger = logging.getLogger(__name__)
 

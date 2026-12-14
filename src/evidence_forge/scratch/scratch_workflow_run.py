@@ -31,7 +31,9 @@ from evidence_forge.workflow import ResearchWorkflow
 
 QUESTION = "Compare BM25 and dense retrieval."
 ROOT = Path(__file__).resolve().parents[3]
-RECORDING = Path(__file__).with_name("recordings") / "bm25-vs-dense-retrieval.json"
+RECORDING = (
+    ROOT / "src" / "evals" / "recordings" / "workflow" / "bm25-vs-dense-retrieval.json"
+)
 logger = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
 

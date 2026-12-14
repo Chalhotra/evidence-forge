@@ -1,9 +1,14 @@
+from evidence_forge.config import MAX_LLM_CALLS
 from dataclasses import dataclass
 from typing import Literal
+import logging
 
-from evidence_forge.schemas import ReportSection, ReportSentence, ResearchReport, VerifiedClaim
+from evidence_forge.claim_verifier import ClaimVerifier
+from evidence_forge.errors import LLMOutputError, LLMRequestError, LLMUnavailableError
+from evidence_forge.schemas import ReportSection, ReportSentence, ResearchReport, SupportCheck, SupportRequest, VerifiedClaim
 from evidence_forge.states import ResearchState
 
+logger = logging.getLogger(__name__)
 
 @dataclass
 class ResearchTaskEvidence:
@@ -192,3 +197,170 @@ class ReportWriter:
             messages=messages,
             response_model=ReportDraft,
         )
+        
+def build_candidate_report(
+    report_evidence: ReportEvidence,
+    draft: ReportDraft,
+    *,
+    status: Literal["completed", "partial", "failed"],
+) -> ResearchReport:
+    expected_task_ids = {
+        task.task_id
+        for task in report_evidence.task_evidence
+        if task.evidence_ids
+    }
+
+    draft_task_ids = [
+        section.task_id for section in draft.sections
+    ]
+
+    if len(draft_task_ids) != len(set(draft_task_ids)):
+        raise LLMOutputError("Duplicate task IDs in report draft")
+
+    if set(draft_task_ids) != expected_task_ids:
+        raise LLMOutputError("Missing or unexpected report tasks")
+
+    draft_by_task_id = {
+        section.task_id: section
+        for section in draft.sections
+    }
+
+    sections: list[ReportSection] = []
+
+    for task in report_evidence.task_evidence:
+        draft_section = draft_by_task_id.get(task.task_id)
+
+        sentences = (
+            draft_section.sentences
+            if draft_section is not None
+            else []
+        )
+
+        if task.evidence_ids and not sentences:
+            raise LLMOutputError(
+                f"Synthesis produced no sentences for {task.task_id}"
+            )
+
+        allowed_ids = set(task.evidence_ids)
+
+        for sentence in sentences:
+            if not set(sentence.evidence_ids).issubset(allowed_ids):
+                raise LLMOutputError(
+                    f"Invalid evidence references for {task.task_id}"
+                )
+
+        sections.append(
+            ReportSection(
+                task_id=task.task_id,
+                title=task.title,
+                sentences=sentences,
+            )
+        )
+
+    return ResearchReport(
+        question=report_evidence.question,
+        status=status,
+        sections=sections,
+        evidence=report_evidence.evidence_by_id,
+    )
+
+def build_report_support_request(
+    report: ResearchReport,
+) -> SupportRequest:
+    checks: list[SupportCheck] = []
+
+    for section in report.sections:
+        for sentence in section.sentences:
+            quotations = [
+                {
+                    "evidence_id": evidence_id,
+                    "quote": report.evidence[
+                        evidence_id
+                    ].citation.quote,
+                }
+                for evidence_id in sentence.evidence_ids
+            ]
+
+            checks.append(
+                SupportCheck(
+                    claim_id=len(checks),
+                    statement=sentence.text,
+                    evidence=json.dumps(
+                        quotations,
+                        ensure_ascii=False,
+                    ),
+                )
+            )
+
+    return SupportRequest(checks=checks)
+
+def generate_report(
+    state: ResearchState,
+    writer: ReportWriter,
+    verifier: ClaimVerifier,
+) -> ResearchReport:
+    report_evidence = aggregate_evidence(state)
+
+    fallback = build_deterministic_report(
+        report_evidence,
+        status=state.status,
+    )
+
+    if not report_evidence.evidence_by_id:
+        return fallback
+
+    if state.llm_blocked:
+        logger.warning("Report synthesis skipped: LLM blocked")
+        return fallback
+
+    if state.llm_calls + 2 > MAX_LLM_CALLS:
+        logger.warning("Insufficient budget for report synthesis")
+        return fallback
+
+    stage = "synthesis"
+
+    try:
+        state.llm_calls += 1
+        draft_result = writer.generate(report_evidence)
+
+        stage = "structural_validation"
+
+        candidate = build_candidate_report(
+            report_evidence,
+            draft_result.data,
+            status=state.status,
+        )
+
+        request = build_report_support_request(candidate)
+
+        stage = "semantic_verification"
+
+        state.llm_calls += 1
+        support_result = verifier.verify(request)
+
+        if any(
+            verdict.status != "supported"
+            for verdict in support_result.data.verdicts
+        ):
+            logger.warning(
+                "Report rejected: unsupported statements"
+            )
+            return fallback
+
+        return candidate
+
+    except (
+        LLMOutputError,
+        LLMRequestError,
+        LLMUnavailableError,
+    ) as exc:
+        if isinstance(exc, LLMRequestError):
+            state.llm_blocked = True
+
+        logger.warning(
+            "Report fallback: stage=%s error_type=%s",
+            stage,
+            type(exc).__name__,
+        )
+
+        return fallback

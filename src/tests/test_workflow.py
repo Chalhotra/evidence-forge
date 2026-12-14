@@ -3,6 +3,7 @@ from unittest.mock import Mock
 import pytest
 
 from evidence_forge.claim_verifier import ClaimVerifier
+from evidence_forge.errors import LLMOutputError, LLMRequestError, LLMUnavailableError
 from evidence_forge.generator import ClaimGenerator
 from evidence_forge.ingestion import content_hash
 from evidence_forge.llm import LLMClient, LLMResult
@@ -22,6 +23,7 @@ from evidence_forge.schemas import (
     SupportResponse,
     SupportVerdict,
 )
+from evidence_forge.states import ResearchState, TaskState
 from evidence_forge.workflow import ResearchWorkflow
 
 
@@ -53,6 +55,171 @@ def evidence_context():
     )
 
     return document, chunk, passage
+
+
+@pytest.fixture
+def workflow_with_llm(evidence_context):
+    document, chunk, passage = evidence_context
+    llm = Mock(spec=LLMClient)
+    retriever = Mock(spec=BM25Retriever)
+    retriever.search.return_value = [passage]
+    workflow = ResearchWorkflow(
+        planner=ResearchPlanner(llm),
+        retriever=retriever,
+        generator=ClaimGenerator(llm),
+        verifier=ClaimVerifier(llm),
+        chunks_by_id={chunk.chunk_id: chunk},
+        documents_by_id={document.document_id: document},
+    )
+    data = [
+        ResearchPlan(
+            tasks=[
+                ResearchTask(
+                    facet=facet,
+                    question=f"What are BM25's {facet.lower()}?",
+                    search_query=f"BM25 {facet.lower()}",
+                )
+                for facet in ("Mechanisms", "Requirements", "Applications")
+            ]
+        ),
+        ClaimResponse(
+            claims=[
+                Claim(
+                    statement=passage.text,
+                    source_id=passage.source_id,
+                    quote=passage.text,
+                )
+            ]
+        ),
+        SupportResponse(
+            verdicts=[
+                SupportVerdict(
+                    claim_id=0,
+                    status="supported",
+                    reason="Directly supported by the quotation.",
+                )
+            ]
+        ),
+    ]
+    results = [
+        LLMResult(
+            data=response,
+            model="test-model",
+            latency_ms=0.0,
+            prompt_tokens=None,
+            completion_tokens=None,
+        )
+        for response in data
+    ]
+    return workflow, llm, results
+
+
+@pytest.mark.parametrize(
+    ("stage", "prior_success"),
+    [
+        ("planning", False),
+        ("generation", False),
+        ("verification", False),
+        ("generation", True),
+        ("verification", True),
+    ],
+)
+def test_request_error_blocks_workflow_immediately(
+    workflow_with_llm, stage, prior_success
+):
+    workflow, llm, (plan, claims, support) = workflow_with_llm
+    responses = [] if stage == "planning" else [plan]
+    if prior_success:
+        responses.extend([claims, support])
+    if stage == "verification":
+        responses.append(claims)
+    responses.append(LLMRequestError("Provider rejected request"))
+    llm.generate.side_effect = responses
+    workflow._execute_task = Mock(wraps=workflow._execute_task)
+
+    state = workflow.run("How does BM25 work?")
+
+    assert state.llm_blocked is True
+    assert state.errors == ["LLMRequestError"]
+    assert state.llm_calls == len(responses) == llm.generate.call_count
+    assert state.status == ("partial" if prior_success else "failed")
+    attempted_tasks = 0 if stage == "planning" else 1 + int(prior_success)
+    assert workflow._execute_task.call_count == attempted_tasks
+    assert workflow.retriever.search.call_count == attempted_tasks
+    if stage == "planning":
+        assert state.planning_result is None
+        assert state.tasks == []
+        return
+
+    failed_index = int(prior_success)
+    assert state.tasks[failed_index].status == "failed"
+    assert state.tasks[failed_index].errors == ["LLMRequestError"]
+    assert state.tasks[failed_index].verified_claims == []
+    for task in state.tasks[failed_index + 1 :]:
+        assert task.status == "skipped"
+        assert task.errors == ["Permanent provider failure"]
+        assert task.passages == []
+        assert task.claims == []
+    if prior_success:
+        assert state.tasks[0].status == "completed"
+        assert len(state.tasks[0].verified_claims) == 1
+
+
+@pytest.mark.parametrize("stage", ["generation", "verification"])
+@pytest.mark.parametrize("error_type", [LLMOutputError, LLMUnavailableError])
+def test_recoverable_errors_allow_subsequent_tasks(
+    workflow_with_llm, stage, error_type
+):
+    workflow, llm, (plan, claims, support) = workflow_with_llm
+    responses = [plan]
+    if stage == "verification":
+        responses.append(claims)
+    responses.extend(
+        [error_type("Recoverable failure"), claims, support, claims, support]
+    )
+    llm.generate.side_effect = responses
+
+    state = workflow.run("How does BM25 work?")
+
+    assert state.llm_blocked is False
+    assert state.errors == []
+    assert state.status == "partial"
+    assert state.llm_calls == len(responses) == llm.generate.call_count
+    assert [task.status for task in state.tasks] == ["failed", "completed", "completed"]
+    assert state.tasks[0].errors == [error_type.__name__]
+    assert workflow.retriever.search.call_count == 3
+
+
+@pytest.mark.parametrize("method", ["_execute_task", "_verify_task_claims"])
+def test_blocked_state_stops_task_entry_points(workflow_with_llm, method):
+    workflow, llm, (plan, _, _) = workflow_with_llm
+    task = TaskState(task_id="task_001", task=plan.data.tasks[0])
+    state = ResearchState(
+        question="How does BM25 work?", tasks=[task], llm_blocked=True, llm_calls=4
+    )
+
+    getattr(workflow, method)(task, state)
+
+    assert state.llm_calls == 4
+    assert task.status == "skipped"
+    assert task.errors == ["Permanent provider failure"]
+    assert task.citation_verdicts == []
+    workflow.retriever.search.assert_not_called()
+    llm.generate.assert_not_called()
+
+
+def test_blocked_state_prevents_planning(workflow_with_llm, monkeypatch):
+    workflow, llm, _ = workflow_with_llm
+    state = ResearchState(question="How does BM25 work?", llm_blocked=True)
+    monkeypatch.setattr("evidence_forge.workflow.ResearchState", lambda **kwargs: state)
+
+    result = workflow.run(state.question)
+
+    assert result is state
+    assert state.status == "failed"
+    assert state.llm_calls == 0
+    workflow.retriever.search.assert_not_called()
+    llm.generate.assert_not_called()
 
 
 @pytest.mark.parametrize(

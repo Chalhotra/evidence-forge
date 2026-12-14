@@ -7,9 +7,10 @@ from evidence_forge.reporting import (
     ReportEvidence,
     ReportWriter,
     ResearchTaskEvidence,
+    build_candidate_report,
     build_report_messages,
 )
-from evidence_forge.schemas import ReportDraft
+from evidence_forge.schemas import ReportDraft, ReportDraftSection, ReportSentence
 
 
 def test_build_report_messages(verified_claim):
@@ -168,3 +169,51 @@ def test_draft_sentence_without_citation_ids_rejected():
     assert len(errors) == 1
     assert errors[0]["loc"] == ("sections", 0, "sentences", 0, "evidence_ids")
     assert errors[0]["type"] == "too_short"
+
+
+def test_candidate_preserves_empty_task(verified_claim):
+    report_evidence = ReportEvidence(
+        question="Compare retrieval methods.",
+        task_evidence=[
+            ResearchTaskEvidence(
+                task_id="T001",
+                title="BM25",
+                question="How does BM25 work?",
+                evidence_ids=["E001"],
+            ),
+            ResearchTaskEvidence(
+                task_id="T002",
+                title="Performance comparison",
+                question="Which method performs better?",
+                evidence_ids=[],
+            ),
+        ],
+        evidence_by_id={"E001": verified_claim},
+    )
+
+    draft = ReportDraft(
+        sections=[
+            ReportDraftSection(
+                task_id="T001",
+                sentences=[
+                    ReportSentence(
+                        text=verified_claim.claim.statement,
+                        evidence_ids=["E001"],
+                    )
+                ],
+            )
+        ]
+    )
+
+    report = build_candidate_report(
+        report_evidence,
+        draft,
+        status="partial",
+    )
+
+    assert len(report.sections) == 2
+    assert report.sections[1].title == "Performance comparison"
+    assert report.sections[1].sentences == []
+    assert report.status == "partial"
+    
+    

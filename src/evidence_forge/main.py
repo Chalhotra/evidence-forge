@@ -1,5 +1,7 @@
+import argparse
 import logging
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 from groq import Groq
@@ -10,6 +12,8 @@ from evidence_forge.generator import ClaimGenerator
 from evidence_forge.ingestion import load_documents
 from evidence_forge.llm import GroqLLMClient
 from evidence_forge.planner import ResearchPlanner
+from evidence_forge.render_markdown import render_markdown
+from evidence_forge.reporting import ReportWriter, generate_report
 from evidence_forge.retriever import BM25Retriever
 from evidence_forge.workflow import ResearchWorkflow
 
@@ -17,10 +21,6 @@ logging.basicConfig(
     level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
 )
 logger = logging.getLogger(__name__)
-
-
-import argparse
-from pathlib import Path
 
 
 def parse_args() -> argparse.Namespace:
@@ -184,41 +184,15 @@ def main() -> None:
 
     state = workflow.run(question=args.question)
 
-    print(f"\nRun status: {state.status}")
-    print(f"Logical LLM calls: {state.llm_calls}")
-    print(f"Run errors: {state.errors}")
+    report = generate_report(
+        state,
+        writer=ReportWriter(llm),
+        verifier=ClaimVerifier(llm),
+    )
 
-    for task_state in state.tasks:
-        print(f"\nTask: {task_state.task_id}")
-        print(f"Facet: {task_state.task.facet}")
-        print(f"Question: {task_state.task.question}")
-        print(f"Query: {task_state.task.search_query}")
-        print(f"Status: {task_state.status}")
-        print(f"Errors: {task_state.errors}")
+    markdown = render_markdown(report)
 
-        print("\nRetrieved sources:")
-
-        for passage in task_state.passages:
-            print(f"  - {passage.source_id}")
-
-        print(f"Generated claims: {len(task_state.claims)}")
-        print(f"Verified claims: {len(task_state.verified_claims)}")
-
-        for verified in task_state.verified_claims:
-            claim = verified.claim
-            citation = verified.citation
-
-            print(f"\n- {claim.statement}")
-            print(f"  Source: {citation.source_path}")
-            print(f"  Quote: {citation.quote}")
-            print(f"  Offsets: [{citation.start_char}:{citation.end_char}]")
-        for verdict in task_state.citation_verdicts:
-            if verdict.status != "valid":
-                print(f"Citation rejected: {verdict.status}")
-
-        for verdict in task_state.support_verdicts:
-            if verdict.status != "supported":
-                print(f"Claim {verdict.claim_id} rejected: {verdict.reason}")
+    print(markdown, end="")
 
 
 if __name__ == "__main__":
