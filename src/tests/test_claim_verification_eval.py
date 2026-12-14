@@ -6,32 +6,12 @@ from evals.claim_verification.eval_claim_verification import (
 )
 from evals.claim_verification.lexical_baseline import lexical_support
 from evidence_forge.claim_verifier import ClaimVerifier
-from evidence_forge.llm import LLMResult
 from evidence_forge.schemas import (
     SupportCheck,
     SupportRequest,
     SupportResponse,
     SupportVerdict,
 )
-
-
-class FakeLLMClient:
-    def __init__(self, response):
-        self.response = response
-        self.requests = []
-
-    def generate(self, messages, response_model):
-        self.requests.append(
-            SupportRequest.model_validate_json(messages[-1]["content"])
-        )
-
-        return LLMResult(
-            data=self.response,
-            model="fake-model",
-            latency_ms=0.0,
-            prompt_tokens=None,
-            completion_tokens=None,
-        )
 
 
 @pytest.mark.parametrize(
@@ -83,7 +63,9 @@ def test_verification_metrics():
 @pytest.mark.parametrize(
     "include_valid_case", [True, False], ids=["mixed", "all-invalid"]
 )
-def test_invalid_citations_never_reach_semantic_verification(include_valid_case):
+def test_invalid_citations_never_reach_semantic_verification(
+    include_valid_case, fake_llm
+):
     dataset = [
         {
             "id": "unknown_source",
@@ -131,11 +113,15 @@ def test_invalid_citations_never_reach_semantic_verification(include_valid_case)
             )
         )
 
-    llm = FakeLLMClient(SupportResponse(verdicts=verdicts))
+    llm = fake_llm([SupportResponse(verdicts=verdicts)])
 
     report = run_evals(ClaimVerifier(llm), dataset)
 
-    assert llm.requests == expected_requests
+    requests = [
+        SupportRequest.model_validate_json(messages[-1]["content"])
+        for messages in llm.calls
+    ]
+    assert requests == expected_requests
     assert len(report["calls"]) == len(expected_requests)
     for row, expected_status in zip(
         report["cases"][:2], ["unknown_source", "quote_not_found"]

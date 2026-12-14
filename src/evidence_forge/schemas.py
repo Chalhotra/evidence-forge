@@ -184,3 +184,11 @@ class ResearchReport(StrictModel):
                         raise ValueError(f"Unknown evidence ID: {evidence_id}")
 
         return self
+
+class ReportDraftSection(StrictModel):
+    task_id: str
+    sentences: list[ReportSentence]
+
+
+class ReportDraft(StrictModel):
+    sections: list[ReportDraftSection]

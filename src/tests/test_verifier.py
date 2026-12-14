@@ -3,7 +3,6 @@ from pydantic import ValidationError
 
 from evidence_forge.claim_verifier import ClaimVerifier
 from evidence_forge.errors import LLMOutputError
-from evidence_forge.llm import LLMResult
 from evidence_forge.schemas import (
     SupportCheck,
     SupportRequest,
@@ -12,29 +11,12 @@ from evidence_forge.schemas import (
 )
 
 
-class FakeLLMClient:
-    def __init__(self, response):
-        self.response = response
-        self.calls = 0
-
-    def generate(self, messages, response_model):
-        self.calls += 1
-
-        return LLMResult(
-            data=self.response,
-            model="fake-model",
-            latency_ms=0.0,
-            prompt_tokens=None,
-            completion_tokens=None,
-        )
-
-
 @pytest.mark.parametrize(
     "verdict_order",
     [[0, 1], [1, 0]],
     ids=["original-order", "reordered"],
 )
-def test_batched_verification(verdict_order):
+def test_batched_verification(verdict_order, fake_llm):
     request = SupportRequest(
         checks=[
             SupportCheck(
@@ -66,12 +48,12 @@ def test_batched_verification(verdict_order):
     )
     response = SupportResponse(verdicts=[response.verdicts[i] for i in verdict_order])
 
-    llm = FakeLLMClient(response)
+    llm = fake_llm([response])
     verifier = ClaimVerifier(llm)
 
     result = verifier.verify(request)
 
-    assert llm.calls == 1
+    assert len(llm.calls) == 1
     assert result.data == response
     assert [verdict.claim_id for verdict in result.data.verdicts] == verdict_order
 
@@ -85,7 +67,7 @@ def test_batched_verification(verdict_order):
         [0, 2],
     ],
 )
-def test_invalid_verdict_ids(returned_ids):
+def test_invalid_verdict_ids(returned_ids, fake_llm):
     request = SupportRequest(
         checks=[
             SupportCheck(
@@ -108,13 +90,13 @@ def test_invalid_verdict_ids(returned_ids):
         ]
     )
 
-    verifier = ClaimVerifier(FakeLLMClient(response))
+    verifier = ClaimVerifier(fake_llm([response]))
 
     with pytest.raises(LLMOutputError):
         verifier.verify(request)
 
 
-def test_duplicate_input_claim_ids_rejected_before_llm_call():
+def test_duplicate_input_claim_ids_rejected_before_llm_call(fake_llm):
     request = SupportRequest(
         checks=[
             SupportCheck(
@@ -129,13 +111,13 @@ def test_duplicate_input_claim_ids_rejected_before_llm_call():
             ),
         ]
     )
-    llm = FakeLLMClient(SupportResponse(verdicts=[]))
+    llm = fake_llm([SupportResponse(verdicts=[])])
     verifier = ClaimVerifier(llm)
 
     with pytest.raises(ValueError, match="Duplicate input claim IDs"):
         verifier.verify(request)
 
-    assert llm.calls == 0
+    assert llm.calls == []
 
 
 def test_invalid_verdict_status_rejected_by_pydantic():

@@ -1,4 +1,9 @@
-from evidence_forge.reporting import aggregate_evidence
+from evidence_forge.reporting import (
+    ReportEvidence,
+    ResearchTaskEvidence,
+    aggregate_evidence,
+    build_deterministic_report,
+)
 from evidence_forge.schemas import ResearchTask
 from evidence_forge.states import ResearchState, TaskState
 
@@ -142,3 +147,108 @@ def test_aggregating_same_state_twice_produces_equal_bundles(verified_claim):
     second_bundle = aggregate_evidence(state)
 
     assert first_bundle == second_bundle
+
+
+def test_deterministic_report(verified_claim):
+    report_evidence = ReportEvidence(
+        question="How does BM25 work?",
+        task_evidence=[
+            ResearchTaskEvidence(
+                task_id="T001",
+                title="BM25",
+                question="How does BM25 rank documents?",
+                evidence_ids=["E001"],
+            )
+        ],
+        evidence_by_id={"E001": verified_claim},
+    )
+
+    report = build_deterministic_report(
+        report_evidence,
+        status="completed",
+    )
+
+    sentence = report.sections[0].sentences[0]
+
+    assert sentence.text == verified_claim.claim.statement
+    assert sentence.evidence_ids == ["E001"]
+    assert report.evidence["E001"] == verified_claim
+    assert report.status == "completed"
+
+
+def test_report_preserves_empty_section():
+    report_evidence = ReportEvidence(
+        question="How does BM25 work?",
+        task_evidence=[
+            ResearchTaskEvidence(
+                task_id="T001",
+                title="BM25",
+                question="How does BM25 rank documents?",
+                evidence_ids=[],
+            )
+        ],
+        evidence_by_id={},
+    )
+
+    report = build_deterministic_report(
+        report_evidence,
+        status="failed",
+    )
+
+    assert report.status == "failed"
+    assert len(report.sections) == 1
+    assert report.sections[0].sentences == []
+    assert report.evidence == {}
+
+
+def test_report_preserves_mixed_sections_and_partial_status(verified_claim):
+    report_evidence = ReportEvidence(
+        question="Compare BM25 and dense retrieval.",
+        task_evidence=[
+            ResearchTaskEvidence(
+                task_id="T001",
+                title="BM25",
+                question="How does BM25 rank documents?",
+                evidence_ids=["E001"],
+            ),
+            ResearchTaskEvidence(
+                task_id="T002",
+                title="Dense retrieval",
+                question="How does dense retrieval rank documents?",
+                evidence_ids=[],
+            ),
+        ],
+        evidence_by_id={"E001": verified_claim},
+    )
+
+    report = build_deterministic_report(report_evidence, status="partial")
+
+    assert report.status == "partial"
+    assert report.question == report_evidence.question
+    assert [section.task_id for section in report.sections] == ["T001", "T002"]
+    assert [section.title for section in report.sections] == ["BM25", "Dense retrieval"]
+    assert len(report.sections[0].sentences) == 1
+    assert report.sections[0].sentences[0].text == verified_claim.claim.statement
+    assert report.sections[0].sentences[0].evidence_ids == ["E001"]
+    assert report.sections[1].sentences == []
+    assert report.evidence == {"E001": verified_claim}
+
+
+def test_identical_inputs_produce_equal_reports(verified_claim):
+    report_evidence = ReportEvidence(
+        question="How does BM25 work?",
+        task_evidence=[
+            ResearchTaskEvidence(
+                task_id="T001",
+                title="BM25",
+                question="How does BM25 rank documents?",
+                evidence_ids=["E001"],
+            )
+        ],
+        evidence_by_id={"E001": verified_claim},
+    )
+
+    first_report = build_deterministic_report(report_evidence, status="completed")
+    second_report = build_deterministic_report(report_evidence, status="completed")
+
+    assert first_report == second_report

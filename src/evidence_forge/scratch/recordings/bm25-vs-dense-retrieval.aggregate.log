@@ -1,6 +1,6 @@
-2026-12-14 18:46:43,570 INFO __main__: Loading recording: /home/chetak/Desktop/projects/evidence-forge/src/evidence_forge/scratch/recordings/bm25-vs-dense-retrieval.json
-2026-12-14 18:46:43,571 INFO __main__: Recording | kind=live_workflow_run started_at=2026-12-14T13:14:34.329379+00:00 model=openai/gpt-oss-20b
-2026-12-14 18:46:43,579 INFO __main__: Input workflow state:
+2026-12-14 23:28:36,195 INFO __main__: Loading recording: /home/chetak/Desktop/projects/evidence-forge/src/evidence_forge/scratch/recordings/bm25-vs-dense-retrieval.json
+2026-12-14 23:28:36,196 INFO __main__: Recording | kind=live_workflow_run started_at=2026-12-14T13:14:34.329379+00:00 model=openai/gpt-oss-20b
+2026-12-14 23:28:36,204 INFO __main__: Input workflow state:
 {
   "question": "Compare BM25 and dense retrieval.",
   "status": "partial",
@@ -301,12 +301,12 @@
   "llm_calls": 8,
   "errors": []
 }
-2026-12-14 18:46:43,579 INFO __main__: Workflow | question='Compare BM25 and dense retrieval.' status=partial llm_calls=8 errors=[]
-2026-12-14 18:46:43,579 INFO __main__: Task task_001 | facet='Mechanism' status=completed passages=3 claims=2 verified=2 errors=[]
-2026-12-14 18:46:43,579 INFO __main__: Task task_002 | facet='Effectiveness' status=completed passages=3 claims=1 verified=1 errors=[]
-2026-12-14 18:46:43,579 INFO __main__: Task task_003 | facet='Computational Efficiency' status=completed passages=3 claims=1 verified=1 errors=[]
-2026-12-14 18:46:43,579 INFO __main__: Task task_004 | facet='Application Suitability' status=completed passages=3 claims=0 verified=0 errors=[]
-2026-12-14 18:46:43,580 INFO __main__: Aggregated evidence:
+2026-12-14 23:28:36,205 INFO __main__: Workflow | question='Compare BM25 and dense retrieval.' status=partial llm_calls=8 errors=[]
+2026-12-14 23:28:36,205 INFO __main__: Task task_001 | facet='Mechanism' status=completed passages=3 claims=2 verified=2 errors=[]
+2026-12-14 23:28:36,205 INFO __main__: Task task_002 | facet='Effectiveness' status=completed passages=3 claims=1 verified=1 errors=[]
+2026-12-14 23:28:36,205 INFO __main__: Task task_003 | facet='Computational Efficiency' status=completed passages=3 claims=1 verified=1 errors=[]
+2026-12-14 23:28:36,205 INFO __main__: Task task_004 | facet='Application Suitability' status=completed passages=3 claims=0 verified=0 errors=[]
+2026-12-14 23:28:36,207 INFO __main__: Aggregated evidence:
 {
   "question": "Compare BM25 and dense retrieval.",
   "task_evidence": [
@@ -409,23 +409,23 @@
     }
   }
 }
-2026-12-14 18:46:43,580 INFO __main__: PASS | Research question is preserved
-2026-12-14 18:46:43,580 INFO __main__: PASS | Every task has an evidence group
-2026-12-14 18:46:43,580 INFO __main__: PASS | All verified claims are retained in order, with their citations
-2026-12-14 18:46:43,580 INFO __main__: PASS | Evidence IDs are unique, all references resolve, and no evidence is orphaned
-2026-12-14 18:46:43,581 INFO __main__: PASS | Task task_001: facet and question are preserved
-2026-12-14 18:46:43,581 INFO __main__: PASS | Task task_001: group contains exactly its verified claims
-2026-12-14 18:46:43,581 INFO __main__: Group T001 | evidence_ids=['E001', 'E002']
-2026-12-14 18:46:43,581 INFO __main__: PASS | Task task_002: facet and question are preserved
-2026-12-14 18:46:43,581 INFO __main__: PASS | Task task_002: group contains exactly its verified claims
-2026-12-14 18:46:43,581 INFO __main__: Group T002 | evidence_ids=['E003']
-2026-12-14 18:46:43,581 INFO __main__: PASS | Task task_003: facet and question are preserved
-2026-12-14 18:46:43,581 INFO __main__: PASS | Task task_003: group contains exactly its verified claims
-2026-12-14 18:46:43,581 INFO __main__: Group T003 | evidence_ids=['E004']
-2026-12-14 18:46:43,581 INFO __main__: PASS | Task task_004: facet and question are preserved
-2026-12-14 18:46:43,581 INFO __main__: PASS | Task task_004: group contains exactly its verified claims
-2026-12-14 18:46:43,581 INFO __main__: Group T004 | evidence_ids=[]
-2026-12-14 18:46:43,581 INFO __main__: PASS | Aggregation does not mutate the recorded workflow state
-2026-12-14 18:46:43,581 INFO __main__: PASS | A workflow without tasks produces empty groups and evidence
-2026-12-14 18:46:43,582 INFO __main__: Aggregated JSON saved: /home/chetak/Desktop/projects/evidence-forge/src/evidence_forge/scratch/recordings/bm25-vs-dense-retrieval.aggregate.json
-2026-12-14 18:46:43,582 INFO __main__: All checks passed | groups=4 evidence=4 log=/home/chetak/Desktop/projects/evidence-forge/src/evidence_forge/scratch/recordings/bm25-vs-dense-retrieval.aggregate.log
+2026-12-14 23:28:36,207 INFO __main__: PASS | Research question is preserved
+2026-12-14 23:28:36,207 INFO __main__: PASS | Every task has an evidence group
+2026-12-14 23:28:36,207 INFO __main__: PASS | All verified claims are retained in order, with their citations
+2026-12-14 23:28:36,207 INFO __main__: PASS | Evidence IDs are unique, all references resolve, and no evidence is orphaned
+2026-12-14 23:28:36,207 INFO __main__: PASS | Task task_001: facet and question are preserved
+2026-12-14 23:28:36,207 INFO __main__: PASS | Task task_001: group contains exactly its verified claims
+2026-12-14 23:28:36,207 INFO __main__: Group T001 | evidence_ids=['E001', 'E002']
+2026-12-14 23:28:36,207 INFO __main__: PASS | Task task_002: facet and question are preserved
+2026-12-14 23:28:36,208 INFO __main__: PASS | Task task_002: group contains exactly its verified claims
+2026-12-14 23:28:36,208 INFO __main__: Group T002 | evidence_ids=['E003']
+2026-12-14 23:28:36,208 INFO __main__: PASS | Task task_003: facet and question are preserved
+2026-12-14 23:28:36,208 INFO __main__: PASS | Task task_003: group contains exactly its verified claims
+2026-12-14 23:28:36,208 INFO __main__: Group T003 | evidence_ids=['E004']
+2026-12-14 23:28:36,208 INFO __main__: PASS | Task task_004: facet and question are preserved
+2026-12-14 23:28:36,208 INFO __main__: PASS | Task task_004: group contains exactly its verified claims
+2026-12-14 23:28:36,208 INFO __main__: Group T004 | evidence_ids=[]
+2026-12-14 23:28:36,208 INFO __main__: PASS | Aggregation does not mutate the recorded workflow state
+2026-12-14 23:28:36,208 INFO __main__: PASS | A workflow without tasks produces empty groups and evidence
+2026-12-14 23:28:36,209 INFO __main__: All checks passed | groups=4 evidence=4 log=/home/chetak/Desktop/projects/evidence-forge/src/evidence_forge/scratch/recordings/bm25-vs-dense-retrieval.aggregate.log
+2026-12-14 23:28:36,209 INFO __main__: Deterministic report built | status=partial sections=4 evidence=4

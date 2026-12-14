@@ -1,10 +1,11 @@
-"""Test aggregate_evidence against a saved workflow without making API calls.
+"""Aggregate saved workflow evidence and print a deterministic research report.
 
 From the repository root:
     PYTHONPATH=src .venv/bin/python -m evidence_forge.scratch.scratch_aggregate_evidence
 
-Optionally supply another recording path as the first argument. Logs and the
-aggregated JSON are written beside the input as .aggregate.log/.aggregate.json.
+Optionally supply another recording path as the first argument. No API calls
+are made. Detailed logs are written beside the input as .aggregate.log; the
+report JSON is printed to stdout.
 """
 
 import argparse
@@ -14,7 +15,11 @@ from pathlib import Path
 
 from pydantic import TypeAdapter
 
-from evidence_forge.reporting import ReportEvidence, aggregate_evidence
+from evidence_forge.reporting import (
+    ReportEvidence,
+    aggregate_evidence,
+    build_deterministic_report,
+)
 from evidence_forge.states import ResearchState
 
 DEFAULT_RECORDING = (
@@ -34,7 +39,6 @@ def main() -> None:
     parser.add_argument("recording", type=Path, nargs="?", default=DEFAULT_RECORDING)
     args = parser.parse_args()
     log_path = args.recording.with_suffix(".aggregate.log")
-    output_path = args.recording.with_suffix(".aggregate.json")
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
@@ -80,34 +84,34 @@ def main() -> None:
                 task.errors,
             )
 
-        report = aggregate_evidence(state)
-        report_json = TypeAdapter(ReportEvidence).dump_json(report, indent=2)
+        report_evidence = aggregate_evidence(state)
+        report_json = TypeAdapter(ReportEvidence).dump_json(report_evidence, indent=2)
         logger.info("Aggregated evidence:\n%s", report_json.decode())
-        check(report.question == state.question, "Research question is preserved")
+        check(report_evidence.question == state.question, "Research question is preserved")
         check(
-            len(report.task_evidence) == len(state.tasks),
+            len(report_evidence.task_evidence) == len(state.tasks),
             "Every task has an evidence group",
         )
         check(
-            list(report.evidence_by_id.values())
+            list(report_evidence.evidence_by_id.values())
             == [claim for task in state.tasks for claim in task.verified_claims],
             "All verified claims are retained in order, with their citations",
         )
         referenced_ids = [
-            key for group in report.task_evidence for key in group.evidence_ids
+            key for group in report_evidence.task_evidence for key in group.evidence_ids
         ]
         check(
             len(referenced_ids) == len(set(referenced_ids))
-            and set(referenced_ids) == set(report.evidence_by_id),
+            and set(referenced_ids) == set(report_evidence.evidence_by_id),
             "Evidence IDs are unique, all references resolve, and no evidence is orphaned",
         )
-        for task, group in zip(state.tasks, report.task_evidence, strict=True):
+        for task, group in zip(state.tasks, report_evidence.task_evidence, strict=True):
             check(
                 group.title == task.task.facet and group.question == task.task.question,
                 f"Task {task.task_id}: facet and question are preserved",
             )
             check(
-                [report.evidence_by_id[key] for key in group.evidence_ids]
+                [report_evidence.evidence_by_id[key] for key in group.evidence_ids]
                 == task.verified_claims,
                 f"Task {task.task_id}: group contains exactly its verified claims",
             )
@@ -124,16 +128,38 @@ def main() -> None:
             and empty.evidence_by_id == {},
             "A workflow without tasks produces empty groups and evidence",
         )
-        output_path.write_bytes(report_json + b"\n")
-        logger.info("Aggregated JSON saved: %s", output_path.resolve())
         logger.info(
             "All checks passed | groups=%d evidence=%d log=%s",
-            len(report.task_evidence),
-            len(report.evidence_by_id),
+            len(report_evidence.task_evidence),
+            len(report_evidence.evidence_by_id),
             log_path.resolve(),
         )
+
+        report = build_deterministic_report(
+            report_evidence,
+            status=state.status,
+        )
+        logger.info(
+            "Deterministic report built | status=%s sections=%d evidence=%d",
+            report.status,
+            len(report.sections),
+            len(report.evidence),
+        )
+        print(f"Question: {report.question}")
+        print(f"Status: {report.status}")
+
+        for section in report.sections:
+            print(f"\n{section.title}")
+
+            if not section.sentences:
+                print("Insufficient evidence.")
+                continue
+
+            for sentence in section.sentences:
+                citations = ", ".join(sentence.evidence_ids)
+                print(f"- {sentence.text} [{citations}]")
     except Exception:
-        logger.exception("Aggregate evidence scratch test failed")
+        logger.exception("Evidence aggregation or report building failed")
         raise
 
 

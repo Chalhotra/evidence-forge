@@ -4,7 +4,6 @@ from evidence_forge.chunker import chunk_document
 from evidence_forge.claim_verifier import ClaimVerifier
 from evidence_forge.generator import ClaimGenerator
 from evidence_forge.ingestion import load_documents
-from evidence_forge.llm import LLMResult
 from evidence_forge.planner import ResearchPlanner
 from evidence_forge.retriever import BM25Retriever
 from evidence_forge.schemas import (
@@ -18,28 +17,7 @@ from evidence_forge.schemas import (
 from evidence_forge.workflow import ResearchWorkflow
 
 
-class FakeLLMClient:
-    def __init__(self, responses):
-        self.responses = iter(responses)
-        self.calls = []
-
-    def generate(self, messages, response_model):
-        self.calls.append(messages)
-
-        data = next(self.responses)
-
-        assert isinstance(data, response_model)
-
-        return LLMResult(
-            data=data,
-            model="fake-model",
-            latency_ms=0.0,
-            prompt_tokens=None,
-            completion_tokens=None,
-        )
-
-
-def test_workflow_with_real_retrieval(tmp_path):
+def test_workflow_with_real_retrieval(tmp_path, fake_llm):
     evidence = "BM25 uses term frequency saturation."
 
     (tmp_path / "bm25.md").write_text(
@@ -60,7 +38,7 @@ def test_workflow_with_real_retrieval(tmp_path):
 
     expected_chunk = next(chunk for chunk in chunks if chunk.document_id == "bm25.md")
 
-    llm = FakeLLMClient(
+    llm = fake_llm(
         [
             ResearchPlan(
                 tasks=[
@@ -125,7 +103,9 @@ def test_workflow_with_real_retrieval(tmp_path):
     }
 
 
-def test_workflow_filters_invalid_citation_before_semantic_verification(tmp_path):
+def test_workflow_filters_invalid_citation_before_semantic_verification(
+    tmp_path, fake_llm
+):
     evidence = "BM25 does not require neural embeddings."
     (tmp_path / "bm25.md").write_text(
         "Overview.\n" + evidence,
@@ -184,7 +164,7 @@ def test_workflow_filters_invalid_citation_before_semantic_verification(tmp_path
             ),
         ]
     )
-    llm = FakeLLMClient([plan, generated, support])
+    llm = fake_llm([plan, generated, support])
     workflow = ResearchWorkflow(
         planner=ResearchPlanner(llm),
         retriever=BM25Retriever(chunks),
