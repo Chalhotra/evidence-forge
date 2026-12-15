@@ -1,11 +1,18 @@
-from evidence_forge.config import MAX_LLM_CALLS
+import logging
 from dataclasses import dataclass
 from typing import Literal
-import logging
 
 from evidence_forge.claim_verifier import ClaimVerifier
+from evidence_forge.config import MAX_LLM_CALLS
 from evidence_forge.errors import LLMOutputError, LLMRequestError, LLMUnavailableError
-from evidence_forge.schemas import ReportSection, ReportSentence, ResearchReport, SupportCheck, SupportRequest, VerifiedClaim
+from evidence_forge.schemas import (
+    ReportSection,
+    ReportSentence,
+    ResearchReport,
+    SupportCheck,
+    SupportRequest,
+    VerifiedClaim,
+)
 from evidence_forge.states import ResearchState
 
 logger = logging.getLogger(__name__)
@@ -305,15 +312,23 @@ def generate_report(
         report_evidence,
         status=state.status,
     )
-
+    
+    trace = state.run_trace
+    trace.report_method="deterministic"    
     if not report_evidence.evidence_by_id:
+        trace.report_fallback_reason="no_verified_evidence"
+        trace.report_fallback_stage="preflight"
         return fallback
 
     if state.llm_blocked:
+        trace.report_fallback_reason="provider_blocked"
+        trace.report_fallback_stage="preflight"
         logger.warning("Report synthesis skipped: LLM blocked")
         return fallback
 
     if state.llm_calls + 2 > MAX_LLM_CALLS:
+        trace.report_fallback_reason="insufficient_budget"
+        trace.report_fallback_stage="preflight"
         logger.warning("Insufficient budget for report synthesis")
         return fallback
 
@@ -321,33 +336,56 @@ def generate_report(
 
     try:
         state.llm_calls += 1
-        draft_result = writer.generate(report_evidence)
+        
+        with trace.measure(stage=stage, llm_call=state.llm_calls) as event:
+            
+            draft_result = writer.generate(report_evidence)
+            event.capture_llm_result(draft_result)
 
         stage = "structural_validation"
 
-        candidate = build_candidate_report(
-            report_evidence,
-            draft_result.data,
-            status=state.status,
-        )
 
-        request = build_report_support_request(candidate)
+        with trace.measure(stage):
+            candidate = build_candidate_report(
+                report_evidence,
+                draft_result.data,
+                status=state.status,
+            )
+            
+        
 
         stage = "semantic_verification"
-
         state.llm_calls += 1
-        support_result = verifier.verify(request)
+        
+        with trace.measure(stage, llm_call=state.llm_calls) as event:
+            request = build_report_support_request(candidate)        
+            support_result = verifier.verify(request)
+            event.capture_llm_result(support_result)
+            verdicts = support_result.data.verdicts
 
-        if any(
-            verdict.status != "supported"
-            for verdict in support_result.data.verdicts
-        ):
-            logger.warning(
-                "Report rejected: unsupported statements"
+            event.counts["checked"] = len(verdicts)
+            event.counts["supported"] = sum(
+                verdict.status == "supported"
+                for verdict in verdicts
             )
-            return fallback
 
-        return candidate
+
+            if any(
+                verdict.status != "supported"
+                for verdict in verdicts
+            ):
+                logger.warning(
+                    "Report rejected: unsupported statements"
+                )
+                
+                event.outcome = "rejected"
+                event.reason = "unsupported_statements"
+                trace.report_fallback_stage = stage
+                trace.report_fallback_reason = event.reason
+                return fallback
+
+            trace.report_method = "llm"
+            return candidate
 
     except (
         LLMOutputError,
@@ -357,10 +395,19 @@ def generate_report(
         if isinstance(exc, LLMRequestError):
             state.llm_blocked = True
 
+        trace.report_fallback_stage = stage
+
+        trace.report_fallback_reason = (
+            str(exc)
+            if stage == "structural_validation"
+            else type(exc).__name__
+        )
+        
         logger.warning(
             "Report fallback: stage=%s error_type=%s",
             stage,
             type(exc).__name__,
         )
+        
 
         return fallback

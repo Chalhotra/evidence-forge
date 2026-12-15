@@ -1,7 +1,10 @@
 import argparse
+import json
 import logging
 import os
+from dataclasses import asdict
 from pathlib import Path
+from time import perf_counter
 
 from dotenv import load_dotenv
 from groq import Groq
@@ -36,6 +39,13 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=Path("corpus/"),
         help="Directory containing source documents",
+    )
+
+    parser.add_argument(
+        "--trace-out",
+        type=Path,
+        metavar="PATH",
+        help="Write the run trace as JSON to PATH",
     )
 
     return parser.parse_args()
@@ -182,6 +192,7 @@ def main() -> None:
         documents_by_id=documents_by_id,
     )
 
+    start = perf_counter()
     state = workflow.run(question=args.question)
 
     report = generate_report(
@@ -190,9 +201,28 @@ def main() -> None:
         verifier=ClaimVerifier(llm),
     )
 
-    markdown = render_markdown(report)
+    trace = state.run_trace
+    with trace.measure("markdown_rendering"):
+        markdown = render_markdown(report)
+    trace.wall_time_ms = (perf_counter() - start) * 1000
 
     print(markdown, end="")
+
+    if args.trace_out is not None:
+        payload = {
+            **asdict(trace),
+            "status": state.status,
+            "llm_calls": state.llm_calls,
+        }
+        try:
+            args.trace_out.parent.mkdir(parents=True, exist_ok=True)
+            args.trace_out.write_text(
+                json.dumps(payload, indent=2) + "\n", encoding="utf-8"
+            )
+        except OSError as exc:
+            raise SystemExit(
+                f"Could not write trace to {args.trace_out}: {exc}"
+            ) from exc
 
 
 if __name__ == "__main__":

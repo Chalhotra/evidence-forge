@@ -54,7 +54,6 @@ class PlanningResult(StrictModel):
     plan: ResearchPlan
     method: Literal["llm", "fallback"]
     fallback_reason: str | None = None
-
     model: str | None = None
     latency_ms: float | None = None
     prompt_tokens: int | None = None

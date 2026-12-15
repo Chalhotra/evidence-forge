@@ -10,6 +10,7 @@ from evidence_forge.schemas import (
     SupportVerdict,
     VerifiedClaim,
 )
+from evidence_forge.tracing import RunTrace
 
 TaskStatus = Literal[
     "pending",
@@ -59,3 +60,4 @@ class ResearchState:
     llm_blocked: bool = False
     llm_calls: int = 0
     errors: list[str] = field(default_factory=list)
+    run_trace: RunTrace = field(default_factory=RunTrace, compare=False, repr = False)

@@ -1,16 +1,13 @@
-import hashlib
 
 import pytest
 from pydantic import ValidationError
 
 from evidence_forge.schemas import (
-    Claim,
     ReportSection,
     ReportSentence,
     ResearchReport,
-    ResolvedCitation,
-    VerifiedClaim,
 )
+
 
 def test_valid_report(verified_claim):
     report = ResearchReport(
