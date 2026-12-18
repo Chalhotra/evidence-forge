@@ -42,7 +42,7 @@ def test_cli_exports_trace(
     }
     support = {"claim_id": 0, "status": "supported", "reason": "Test verdict."}
     section = {
-        "task_id": "T001",
+        "task_id": "task_001",
         "sentences": [{"text": paraphrase, "evidence_ids": ["E001"]}],
     }
     llm = fake_llm(
@@ -79,6 +79,8 @@ def test_cli_exports_trace(
     claim_verification = next(
         event for event in trace["events"] if event["stage"] == "claim_verification"
     )
+    synthesis_payload = json.loads(llm.calls[3][1]["content"])
+    assert synthesis_payload["tasks"][0]["task_id"] == claim_verification["task_id"]
     assert claim_verification["counts"] == {"checked": 1, "supported": 1}
     assert claim_verification["prompt_tokens"] == 100
 

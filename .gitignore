@@ -31,6 +31,7 @@ coverage.xml
 /src/evals/**/results.json
 /src/evals/**/recordings/evaluation-*.json
 /src/evals/**/*.aggregate.json
+/.eval-runs/
 
 # Local Codex configuration
 /.codex/

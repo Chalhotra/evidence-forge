@@ -15,7 +15,7 @@ def test_valid_report(verified_claim):
         status="completed",
         sections=[
             ReportSection(
-                task_id="T001",
+                task_id="task_001",
                 title="BM25 scoring",
                 sentences=[
                     ReportSentence(
@@ -38,7 +38,7 @@ def test_unknown_evidence_id_rejected(verified_claim):
             status="completed",
             sections=[
                 ReportSection(
-                    task_id="T001",
+                    task_id="task_001",
                     title="BM25 scoring",
                     sentences=[
                         ReportSentence(
@@ -75,7 +75,7 @@ def test_empty_report_section_allowed():
         status="failed",
         sections=[
             ReportSection(
-                task_id="T001",
+                task_id="task_001",
                 title="BM25 scoring",
                 sentences=[],
             )

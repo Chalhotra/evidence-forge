@@ -327,22 +327,22 @@ def test_workflow_handles_semantic_verdict(
     assert task.citation_verdicts == [CitationVerdict(claim=claim, status="valid")]
     assert task.support_verdicts == verifier_llm.generate.return_value.data.verdicts
 
+    citation = task.resolved_citations[0]
+    assert citation.source_id == chunk.chunk_id
+    assert citation.document_id == document.document_id
+    assert citation.source_path == document.source_path
+    assert citation.content_hash == document.content_hash
+    assert citation.quote == claim.quote
+    assert citation.start_char == chunk.start_char
+    assert citation.end_char == chunk.end_char
+    assert document.text[citation.start_char : citation.end_char] == claim.quote
+
     if support_status == "supported":
         assert len(task.verified_claims) == 1
         verified = task.verified_claims[0]
 
         assert verified.claim == claim
-
-        citation = verified.citation
-        assert citation.source_id == chunk.chunk_id
-        assert citation.document_id == document.document_id
-        assert citation.source_path == document.source_path
-        assert citation.content_hash == document.content_hash
-        assert citation.quote == claim.quote
-
-        assert citation.start_char == chunk.start_char
-        assert citation.end_char == chunk.end_char
-        assert document.text[citation.start_char : citation.end_char] == claim.quote
+        assert verified.citation == citation
     else:
         assert task.verified_claims == []
 

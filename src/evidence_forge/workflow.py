@@ -208,6 +208,7 @@ class ResearchWorkflow:
             )
 
             resolved: dict[int, ResolvedCitation] = {}
+            
 
             for index, verdict in enumerate(task_state.citation_verdicts):
                 if verdict.status != "valid":
@@ -233,6 +234,7 @@ class ResearchWorkflow:
             event.counts["citations_resolved"] = len(resolved)
             
 
+            task_state.resolved_citations = resolved
 
         if not resolved:
             return

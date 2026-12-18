@@ -18,7 +18,7 @@ def test_build_report_messages(verified_claim):
         question="How does BM25 work?",
         task_evidence=[
             ResearchTaskEvidence(
-                task_id="T001",
+                task_id="task_001",
                 title="BM25",
                 question="How does BM25 rank documents?",
                 evidence_ids=["E001"],
@@ -43,7 +43,7 @@ def test_report_writer(verified_claim, fake_llm):
         question="How does BM25 work?",
         task_evidence=[
             ResearchTaskEvidence(
-                task_id="T001",
+                task_id="task_001",
                 title="BM25",
                 question="How does BM25 rank documents?",
                 evidence_ids=["E001"],
@@ -56,7 +56,7 @@ def test_report_writer(verified_claim, fake_llm):
         {
             "sections": [
                 {
-                    "task_id": "T001",
+                    "task_id": "task_001",
                     "sentences": [
                         {
                             "text": "BM25 considers document length.",
@@ -87,13 +87,13 @@ def test_task_without_verified_evidence_excluded_from_prompt(verified_claim):
         question="Compare BM25 and dense retrieval.",
         task_evidence=[
             ResearchTaskEvidence(
-                task_id="T001",
+                task_id="task_001",
                 title="Dense retrieval",
                 question="How does dense retrieval work?",
                 evidence_ids=[],
             ),
             ResearchTaskEvidence(
-                task_id="T002",
+                task_id="task_002",
                 title="BM25",
                 question="How does BM25 rank documents?",
                 evidence_ids=["E001"],
@@ -108,7 +108,7 @@ def test_task_without_verified_evidence_excluded_from_prompt(verified_claim):
     assert payload["research_question"] == report_evidence.question
     assert payload["tasks"] == [
         {
-            "task_id": "T002",
+            "task_id": "task_002",
             "title": "BM25",
             "question": "How does BM25 rank documents?",
             "evidence": [
@@ -128,7 +128,7 @@ def test_empty_evidence_ledger_rejected_without_model_call(fake_llm, include_tas
         question="How does BM25 work?",
         task_evidence=[
             ResearchTaskEvidence(
-                task_id="T001",
+                task_id="task_001",
                 title="BM25",
                 question="How does BM25 rank documents?",
                 evidence_ids=[],
@@ -153,7 +153,7 @@ def test_draft_sentence_without_citation_ids_rejected():
             {
                 "sections": [
                     {
-                        "task_id": "T001",
+                        "task_id": "task_001",
                         "sentences": [
                             {
                                 "text": "BM25 considers document length.",
@@ -176,13 +176,13 @@ def test_candidate_preserves_empty_task(verified_claim):
         question="Compare retrieval methods.",
         task_evidence=[
             ResearchTaskEvidence(
-                task_id="T001",
+                task_id="task_001",
                 title="BM25",
                 question="How does BM25 work?",
                 evidence_ids=["E001"],
             ),
             ResearchTaskEvidence(
-                task_id="T002",
+                task_id="task_002",
                 title="Performance comparison",
                 question="Which method performs better?",
                 evidence_ids=[],
@@ -194,7 +194,7 @@ def test_candidate_preserves_empty_task(verified_claim):
     draft = ReportDraft(
         sections=[
             ReportDraftSection(
-                task_id="T001",
+                task_id="task_001",
                 sentences=[
                     ReportSentence(
                         text=verified_claim.claim.statement,

@@ -36,7 +36,7 @@ def aggregate_evidence(state: ResearchState) -> ReportEvidence:
     task_evidence: list[ResearchTaskEvidence] = []
     evidence_by_id: dict[str, VerifiedClaim] = {}
 
-    for index, task_state in enumerate(state.tasks, start=1):
+    for task_state in state.tasks:
         evidence_ids: list[str] = []
 
         for verified_claim in task_state.verified_claims:
@@ -47,7 +47,7 @@ def aggregate_evidence(state: ResearchState) -> ReportEvidence:
 
         task_evidence.append(
             ResearchTaskEvidence(
-                task_id=f"T{index:03d}",
+                task_id=task_state.task_id,
                 title=task_state.task.facet,
                 question=task_state.task.question,
                 evidence_ids=evidence_ids,
@@ -355,10 +355,11 @@ def generate_report(
         
 
         stage = "semantic_verification"
-        state.llm_calls += 1
         
-        with trace.measure(stage, llm_call=state.llm_calls) as event:
+        with trace.measure(stage) as event:
             request = build_report_support_request(candidate)        
+            state.llm_calls += 1
+            event.llm_call = state.llm_calls
             support_result = verifier.verify(request)
             event.capture_llm_result(support_result)
             verdicts = support_result.data.verdicts

@@ -1,0 +1,149 @@
+{
+  "version": "1.0.0",
+  "corpus_hashes": {
+    "bm25.md": "feed78a3b7f35ff720f2aa1afffa888117360fde68cf25b3979eda5ffd6466b1",
+    "dense_retrieval.md": "99190aa707b230f61a01234bd53fdd69c738c73278fad8c7965de8e4eb472af1",
+    "hybrid_retrieval.md": "6f386cee1f0ef4eaf59cf072b0882971464ea28a1e3093b72ed994dede5bc368",
+    "rag.md": "03ab2829ab07661ab8bd70d1da1fc268ff2e460ab3f8c201a001fb691f8d12be",
+    "reranking.md": "307dd3258758e79baf7fa9b28dd859dd56815d0ecd67c066144732493b28c541"
+  },
+  "cases": [
+    {
+      "case_id": "recorded_bm25_dense",
+      "question": "Compare BM25 and dense retrieval.",
+      "answerability": "full",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "It matches query terms against terms present in the indexed document."
+        },
+        {
+          "source_path": "bm25.md",
+          "text": "BM25 is effective for exact identifiers, technical vocabulary, product codes, and rare keywords."
+        },
+        {
+          "source_path": "bm25.md",
+          "text": "Unlike dense retrieval, standard BM25 does not require an embedding model or a vector index."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Dense retrieval represents queries and documents as numerical vectors called embeddings."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "This enables semantic search that is less dependent on exact keyword overlap than lexical retrieval."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Document embeddings can therefore be computed during ingestion and stored for subsequent searches."
+        },
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Compare BM25-only, dense-only, and hybrid retrieval on identical relevance judgments."
+        }
+      ],
+      "expected_facts": [
+        "BM25 ranks by lexical query-term matches and works well for rare words and exact identifiers.",
+        "Dense retrieval ranks by embedding similarity and can recover paraphrases with little exact term overlap.",
+        "Standard BM25 requires neither an embedding model nor a vector index, while dense bi-encoders can precompute and store document embeddings.",
+        "A fair effectiveness comparison uses the same relevance judgments for both methods."
+      ],
+      "missing_aspects": []
+    },
+    {
+      "case_id": "recorded_bm25_dense_mechanism",
+      "question": "What are the fundamental algorithmic differences between BM25 and dense retrieval methods?",
+      "answerability": "full",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "BM25 combines inverse document frequency, term frequency saturation, and document length normalization."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Dense retrieval represents queries and documents as numerical vectors called embeddings."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Cosine similarity is the dot product of two vectors divided by the product of their Euclidean norms."
+        }
+      ],
+      "expected_facts": [
+        "BM25 scores lexical matches using inverse document frequency, term frequency saturation, and length normalization.",
+        "Dense retrieval ranks embeddings by vector similarity, for example cosine similarity."
+      ],
+      "missing_aspects": []
+    },
+    {
+      "case_id": "recorded_bm25_dense_effectiveness",
+      "question": "How do BM25 and dense retrieval compare in retrieval effectiveness across standard benchmark datasets?",
+      "answerability": "none",
+      "expected_evidence": [],
+      "expected_facts": [],
+      "missing_aspects": [
+        "Measured BM25 and dense retrieval results on named benchmark datasets under comparable relevance judgments and metrics."
+      ]
+    },
+    {
+      "case_id": "recorded_bm25_dense_efficiency",
+      "question": "What are the differences in computational cost and scalability between BM25 and dense retrieval?",
+      "answerability": "full",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "An inverted index maps terms to the documents containing them and can be used to avoid scanning every document for every query."
+        },
+        {
+          "source_path": "bm25.md",
+          "text": "Unlike dense retrieval, standard BM25 does not require an embedding model or a vector index."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Document embeddings can therefore be computed during ingestion and stored for subsequent searches."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "At query time, only the query embedding needs to be computed before candidate vectors are compared."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Exact nearest-neighbor search compares the query vector with every stored vector."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Approximate nearest-neighbor algorithms, such as HNSW, can reduce search latency on larger collections by trading some retrieval accuracy for efficiency."
+        }
+      ],
+      "expected_facts": [
+        "BM25 can avoid full corpus scans using an inverted index and requires no embedding model or vector index.",
+        "Dense bi-encoders can precompute document vectors and encode the query at search time.",
+        "Exact dense search scans every stored vector, while approximate search can trade retrieval accuracy for lower latency."
+      ],
+      "missing_aspects": []
+    },
+    {
+      "case_id": "recorded_bm25_dense_suitability",
+      "question": "In which information retrieval scenarios is BM25 preferred over dense retrieval, and vice versa?",
+      "answerability": "full",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "BM25 is effective for exact identifiers, technical vocabulary, product codes, and rare keywords."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "This enables semantic search that is less dependent on exact keyword overlap than lexical retrieval."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Dense retrieval may struggle with exact error codes, unusual names, and rare identifiers."
+        }
+      ],
+      "expected_facts": [
+        "BM25 is suited to exact identifiers, product codes, and rare technical keywords.",
+        "Dense retrieval is suited to semantic matches and paraphrased queries with little keyword overlap."
+      ],
+      "missing_aspects": []
+    }
+  ]
+}

@@ -13,7 +13,7 @@ def test_aggregate_evidence(verified_claim):
         question="Compare retrieval methods.",
         tasks=[
             TaskState(
-                task_id="bm25",
+                task_id="task_003",
                 task=ResearchTask(
                     facet="BM25",
                     question="How does BM25 work?",
@@ -22,7 +22,7 @@ def test_aggregate_evidence(verified_claim):
                 verified_claims=[verified_claim],
             ),
             TaskState(
-                task_id="dense",
+                task_id="task_005",
                 task=ResearchTask(
                     facet="Dense retrieval",
                     question="How does dense retrieval work?",
@@ -35,7 +35,10 @@ def test_aggregate_evidence(verified_claim):
 
     report_evidence = aggregate_evidence(state)
 
-    assert len(report_evidence.task_evidence) == 2
+    assert [task.task_id for task in report_evidence.task_evidence] == [
+        "task_003",
+        "task_005",
+    ]
     assert len(report_evidence.evidence_by_id) == 2
 
     assert report_evidence.task_evidence[0].evidence_ids == ["E001"]
@@ -49,7 +52,7 @@ def test_aggregate_empty_task():
         question="How does BM25 work?",
         tasks=[
             TaskState(
-                task_id="bm25",
+                task_id="task_001",
                 task=ResearchTask(
                     facet="BM25",
                     question="How does BM25 work?",
@@ -74,7 +77,7 @@ def test_multiple_claims_within_task_receive_distinct_evidence_ids(verified_clai
         question="How does BM25 work?",
         tasks=[
             TaskState(
-                task_id="bm25",
+                task_id="task_001",
                 task=ResearchTask(
                     facet="BM25",
                     question="How does BM25 work?",
@@ -100,7 +103,7 @@ def test_raw_claims_without_verified_claims_leave_evidence_ledger_empty(verified
         question="How does BM25 work?",
         tasks=[
             TaskState(
-                task_id="bm25",
+                task_id="task_001",
                 task=ResearchTask(
                     facet="BM25",
                     question="How does BM25 work?",
@@ -124,7 +127,7 @@ def test_aggregating_same_state_twice_produces_equal_bundles(verified_claim):
         question="Compare retrieval methods.",
         tasks=[
             TaskState(
-                task_id="bm25",
+                task_id="task_001",
                 task=ResearchTask(
                     facet="BM25",
                     question="How does BM25 work?",
@@ -133,7 +136,7 @@ def test_aggregating_same_state_twice_produces_equal_bundles(verified_claim):
                 verified_claims=[verified_claim],
             ),
             TaskState(
-                task_id="dense",
+                task_id="task_002",
                 task=ResearchTask(
                     facet="Dense retrieval",
                     question="How does dense retrieval work?",
@@ -154,7 +157,7 @@ def test_deterministic_report(verified_claim):
         question="How does BM25 work?",
         task_evidence=[
             ResearchTaskEvidence(
-                task_id="T001",
+                task_id="task_001",
                 title="BM25",
                 question="How does BM25 rank documents?",
                 evidence_ids=["E001"],
@@ -181,7 +184,7 @@ def test_report_preserves_empty_section():
         question="How does BM25 work?",
         task_evidence=[
             ResearchTaskEvidence(
-                task_id="T001",
+                task_id="task_001",
                 title="BM25",
                 question="How does BM25 rank documents?",
                 evidence_ids=[],
@@ -206,13 +209,13 @@ def test_report_preserves_mixed_sections_and_partial_status(verified_claim):
         question="Compare BM25 and dense retrieval.",
         task_evidence=[
             ResearchTaskEvidence(
-                task_id="T001",
+                task_id="task_001",
                 title="BM25",
                 question="How does BM25 rank documents?",
                 evidence_ids=["E001"],
             ),
             ResearchTaskEvidence(
-                task_id="T002",
+                task_id="task_002",
                 title="Dense retrieval",
                 question="How does dense retrieval rank documents?",
                 evidence_ids=[],
@@ -225,7 +228,7 @@ def test_report_preserves_mixed_sections_and_partial_status(verified_claim):
 
     assert report.status == "partial"
     assert report.question == report_evidence.question
-    assert [section.task_id for section in report.sections] == ["T001", "T002"]
+    assert [section.task_id for section in report.sections] == ["task_001", "task_002"]
     assert [section.title for section in report.sections] == ["BM25", "Dense retrieval"]
     assert len(report.sections[0].sentences) == 1
     assert report.sections[0].sentences[0].text == verified_claim.claim.statement
@@ -239,7 +242,7 @@ def test_identical_inputs_produce_equal_reports(verified_claim):
         question="How does BM25 work?",
         task_evidence=[
             ResearchTaskEvidence(
-                task_id="T001",
+                task_id="task_001",
                 title="BM25",
                 question="How does BM25 rank documents?",
                 evidence_ids=["E001"],

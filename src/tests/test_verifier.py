@@ -156,7 +156,7 @@ def state_with_verified_evidence(verified_claim):
         llm_calls=MAX_LLM_CALLS - 2,
         tasks=[
             TaskState(
-                task_id="ranking",
+                task_id="task_001",
                 task=ResearchTask(
                     facet="Ranking factors",
                     question="What factors affect BM25 ranking?",
@@ -166,7 +166,7 @@ def state_with_verified_evidence(verified_claim):
                 verified_claims=[verified_claim],
             ),
             TaskState(
-                task_id="length",
+                task_id="task_002",
                 task=ResearchTask(
                     facet="Document length",
                     question="Does BM25 consider document length?",
@@ -184,7 +184,7 @@ def report_draft():
     return ReportDraft(
         sections=[
             ReportDraftSection(
-                task_id="T001",
+                task_id="task_001",
                 sentences=[
                     ReportSentence(
                         text="BM25 ranks documents solely by length.",
@@ -193,7 +193,7 @@ def report_draft():
                 ],
             ),
             ReportDraftSection(
-                task_id="T002",
+                task_id="task_002",
                 sentences=[
                     ReportSentence(
                         text="BM25 considers document length.", evidence_ids=["E002"]
@@ -244,6 +244,9 @@ def test_report_keeps_writer_wording_when_all_sentences_are_supported(
     assert [section.sentences for section in report.sections] == [
         section.sentences for section in expected_draft.sections
     ]
+    assert [section.task_id for section in report.sections] == [
+        task.task_id for task in state.tasks
+    ]
     request = SupportRequest.model_validate_json(llm.calls[1][1]["content"])
     for check, section in zip(request.checks, expected_draft.sections, strict=True):
         sentence = section.sentences[0]
@@ -279,7 +282,9 @@ def test_report_falls_back_before_semantic_verification(
     assert state.llm_calls == calls_before_report + 1
     assert state.run_trace.report_method == "deterministic"
     assert state.run_trace.report_fallback_stage == "structural_validation"
-    assert state.run_trace.report_fallback_reason is not None
+    assert state.run_trace.report_fallback_reason == (
+        f"Invalid evidence references for {state.tasks[0].task_id}"
+    )
 
 
 @pytest.mark.parametrize(

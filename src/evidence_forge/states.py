@@ -7,6 +7,7 @@ from evidence_forge.schemas import (
     Passage,
     PlanningResult,
     ResearchTask,
+    ResolvedCitation,
     SupportVerdict,
     VerifiedClaim,
 )
@@ -37,7 +38,7 @@ class TaskState:
     task: ResearchTask
 
     status: TaskStatus = "pending"
-
+    resolved_citations: dict[int, ResolvedCitation] = field(default_factory=dict)
     passages: list[Passage] = field(default_factory=list)
     claims: list[Claim] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)

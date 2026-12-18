@@ -1,0 +1,469 @@
+{
+  "version": "1.0.0",
+  "corpus_hashes": {
+    "bm25.md": "feed78a3b7f35ff720f2aa1afffa888117360fde68cf25b3979eda5ffd6466b1",
+    "dense_retrieval.md": "99190aa707b230f61a01234bd53fdd69c738c73278fad8c7965de8e4eb472af1",
+    "hybrid_retrieval.md": "6f386cee1f0ef4eaf59cf072b0882971464ea28a1e3093b72ed994dede5bc368",
+    "rag.md": "03ab2829ab07661ab8bd70d1da1fc268ff2e460ab3f8c201a001fb691f8d12be",
+    "reranking.md": "307dd3258758e79baf7fa9b28dd859dd56815d0ecd67c066144732493b28c541"
+  },
+  "cases": [
+    {
+      "case_id": "report_single_001",
+      "question": "In BM25, what happens when you raise k1, and how does setting b to 0 versus 1 affect length normalization?",
+      "answerability": "full",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "The parameter k1 controls term frequency saturation."
+        },
+        {
+          "source_path": "bm25.md",
+          "text": "Increasing k1 allows additional occurrences of a term to contribute more to the score before saturation."
+        },
+        {
+          "source_path": "bm25.md",
+          "text": "The parameter b controls document length normalization: b = 0 disables it, while b = 1 applies the full length adjustment in this formulation."
+        }
+      ],
+      "expected_facts": [
+        "Raising k1 lets additional occurrences of a term add more to the score before saturation.",
+        "Setting b to 0 disables document length normalization.",
+        "Setting b to 1 applies the full document length adjustment in the described formulation."
+      ],
+      "missing_aspects": []
+    },
+    {
+      "case_id": "report_single_002",
+      "question": "Why should queries and documents use the same tokenization in lexical search, and how does an inverted index save work?",
+      "answerability": "full",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "The same tokenization policy should be applied to both documents and queries."
+        },
+        {
+          "source_path": "bm25.md",
+          "text": "Lowercasing, stemming, punctuation handling, and stop-word removal affect which terms match."
+        },
+        {
+          "source_path": "bm25.md",
+          "text": "An inverted index maps terms to the documents containing them and can be used to avoid scanning every document for every query."
+        }
+      ],
+      "expected_facts": [
+        "Applying the same tokenization policy keeps query and document term representations consistent for matching.",
+        "An inverted index maps terms to documents containing them, avoiding a scan over every document for each query."
+      ],
+      "missing_aspects": []
+    },
+    {
+      "case_id": "report_single_003",
+      "question": "In bi-encoder retrieval, which embeddings can you compute before search, and which embedding is computed when the user submits a query?",
+      "answerability": "full",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "A bi-encoder encodes the query and each candidate passage independently."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Document embeddings can therefore be computed during ingestion and stored for subsequent searches."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "At query time, only the query embedding needs to be computed before candidate vectors are compared."
+        }
+      ],
+      "expected_facts": [
+        "Document embeddings can be computed at ingestion and stored for reuse.",
+        "At search time, the query is embedded and its vector is compared against stored candidate vectors."
+      ],
+      "missing_aspects": []
+    },
+    {
+      "case_id": "report_single_004",
+      "question": "When does a dot product give the same value as cosine similarity, and why is a zero vector a special case?",
+      "answerability": "full",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Cosine similarity is the dot product of two vectors divided by the product of their Euclidean norms."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "When vectors are L2-normalized to unit length, their dot product equals cosine similarity."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Zero vectors require special handling because their cosine similarity is undefined."
+        }
+      ],
+      "expected_facts": [
+        "The dot product equals cosine similarity when both vectors are L2-normalized to unit length.",
+        "Cosine similarity is undefined when either vector is zero because the product of norms is zero."
+      ],
+      "missing_aspects": []
+    },
+    {
+      "case_id": "report_single_005",
+      "question": "How does reciprocal rank fusion score a candidate if the retrievers use different score scales and one ranked list omits the candidate?",
+      "answerability": "full",
+      "expected_evidence": [
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Reciprocal rank fusion (RRF) combines ranked lists without requiring their raw relevance scores to share a numerical scale."
+        },
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "RRF(d) = sum(1 / (c + rank_i(d)))"
+        },
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Ranks are one-based, and c is a positive smoothing constant."
+        },
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "A candidate missing from a list receives no contribution from that list."
+        }
+      ],
+      "expected_facts": [
+        "RRF uses each candidate's rank rather than the retrievers' raw scores, so the scores do not need a common scale.",
+        "A list containing the candidate contributes 1 divided by the sum of a positive smoothing constant and its one-based rank.",
+        "A list omitting the candidate contributes zero to its fused score."
+      ],
+      "missing_aspects": []
+    },
+    {
+      "case_id": "report_single_006",
+      "question": "What can batching improve during cross-encoder reranking, and what can go wrong if a passage is truncated?",
+      "answerability": "full",
+      "expected_evidence": [
+        {
+          "source_path": "reranking.md",
+          "text": "Batching query-passage pairs can improve throughput."
+        },
+        {
+          "source_path": "reranking.md",
+          "text": "Input length limits also matter: truncating a passage can remove the exact sentence that makes it relevant."
+        }
+      ],
+      "expected_facts": [
+        "Batching query-passage pairs can increase throughput.",
+        "Truncating a passage can discard the sentence that makes it relevant to the query."
+      ],
+      "missing_aspects": []
+    },
+    {
+      "case_id": "report_single_007",
+      "question": "What trade-offs does a RAG system face when choosing large or small chunks and deciding whether to overlap them?",
+      "answerability": "full",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "Large chunks retain more surrounding context but can include irrelevant information."
+        },
+        {
+          "source_path": "rag.md",
+          "text": "Small chunks provide more precise matching but may separate a claim from its qualifications or supporting definitions."
+        },
+        {
+          "source_path": "rag.md",
+          "text": "Overlapping chunks can preserve information around boundaries, although overlap can create redundant retrieval results."
+        }
+      ],
+      "expected_facts": [
+        "Large chunks retain more context and can include irrelevant text.",
+        "Small chunks support more precise matching but can separate a claim from important qualifications or definitions.",
+        "Overlap can preserve information at chunk boundaries while creating redundant retrieval results."
+      ],
+      "missing_aspects": []
+    },
+    {
+      "case_id": "report_single_008",
+      "question": "What should a RAG system verify about a citation and its quote before deciding whether they support a claim?",
+      "answerability": "full",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "A citation identifier alone does not establish that the cited passage supports the associated claim."
+        },
+        {
+          "source_path": "rag.md",
+          "text": "Citation validation must verify that the identifier exists and that the quoted text appears in its attributed passage."
+        },
+        {
+          "source_path": "rag.md",
+          "text": "Semantic support requires an additional check beyond quotation matching."
+        }
+      ],
+      "expected_facts": [
+        "Check that the citation identifier exists.",
+        "Check that the quote occurs in the passage it is attributed to.",
+        "Separately check whether the evidence actually supports the claim."
+      ],
+      "missing_aspects": []
+    },
+    {
+      "case_id": "report_multi_001",
+      "question": "If users search for exact error codes as well as paraphrases, what can BM25 and dense retrieval each find or miss, and why combine them?",
+      "answerability": "full",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "BM25 is effective for exact identifiers, technical vocabulary, product codes, and rare keywords."
+        },
+        {
+          "source_path": "bm25.md",
+          "text": "It can miss relevant passages when the query and document use different words to express the same idea."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Dense retrieval may struggle with exact error codes, unusual names, and rare identifiers."
+        },
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Lexical matching is useful for rare keywords and exact identifiers, while dense matching can discover paraphrases and conceptually related passages."
+        },
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "A hybrid retriever can search the same corpus with both methods, merge their candidate lists, and return a single ranked collection of evidence passages."
+        }
+      ],
+      "expected_facts": [
+        "BM25 helps match exact or rare identifiers but can miss relevant passages that phrase the same idea differently.",
+        "Dense search can find paraphrases but may struggle with exact error codes or rare identifiers.",
+        "Hybrid retrieval merges candidates from both methods to take advantage of their complementary matches."
+      ],
+      "missing_aspects": []
+    },
+    {
+      "case_id": "report_multi_002",
+      "question": "In a system that retrieves with a bi-encoder and reranks with a cross-encoder, what can be precomputed and what work must still be done for each candidate at query time?",
+      "answerability": "full",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "A bi-encoder encodes the query and each candidate passage independently."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Document embeddings can therefore be computed during ingestion and stored for subsequent searches."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "At query time, only the query embedding needs to be computed before candidate vectors are compared."
+        },
+        {
+          "source_path": "reranking.md",
+          "text": "A cross-encoder processes the query and candidate passage together as a single input pair."
+        },
+        {
+          "source_path": "reranking.md",
+          "text": "It must evaluate each query-passage pair at inference time."
+        }
+      ],
+      "expected_facts": [
+        "The bi-encoder can precompute and store document vectors because it encodes queries and passages independently.",
+        "At query time, the query vector is computed and compared with the stored vectors for retrieval.",
+        "The cross-encoder evaluates the query and each retained candidate jointly at inference time."
+      ],
+      "missing_aspects": []
+    },
+    {
+      "case_id": "report_multi_003",
+      "question": "When BM25 and dense search return overlapping candidates, what should a hybrid system deduplicate on, and what are the benefits and costs of sending a deeper candidate pool to a cross-encoder?",
+      "answerability": "full",
+      "expected_evidence": [
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "The merged candidate list should deduplicate results using a stable passage identifier."
+        },
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Deduplicating by source identifier alone can incorrectly remove different relevant passages from the same document."
+        },
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Reranking may improve their final ordering but cannot recover passages that were absent from the candidate pool."
+        },
+        {
+          "source_path": "reranking.md",
+          "text": "If a relevant passage was not retrieved during the first stage, the reranker cannot recover it."
+        },
+        {
+          "source_path": "reranking.md",
+          "text": "Increasing candidate depth can improve the opportunity to find evidence but increases reranking costs."
+        }
+      ],
+      "expected_facts": [
+        "Deduplicate using stable passage IDs so distinct passages from the same document are retained.",
+        "A deeper pool can expose the reranker to more relevant evidence, because it can only reorder supplied passages.",
+        "A deeper pool increases the amount of cross-encoder scoring and therefore its cost."
+      ],
+      "missing_aspects": []
+    },
+    {
+      "case_id": "report_multi_004",
+      "question": "How would you isolate the effect of reranking on passage order in a RAG experiment, and what would you still need to evaluate about the generated answers?",
+      "answerability": "full",
+      "expected_evidence": [
+        {
+          "source_path": "reranking.md",
+          "text": "To isolate the effect of reranking, compare the original and reranked ordering of the same candidate pool at the same final cutoff."
+        },
+        {
+          "source_path": "rag.md",
+          "text": "Generation evaluation measures properties such as factual correctness, answer completeness, and faithfulness to retrieved context."
+        },
+        {
+          "source_path": "rag.md",
+          "text": "High retrieval recall does not guarantee a faithful generated answer."
+        }
+      ],
+      "expected_facts": [
+        "Compare the original and reranked orders using the same candidate pool and final cutoff.",
+        "Evaluate generated answers separately for factual correctness, completeness, and faithfulness to retrieved evidence."
+      ],
+      "missing_aspects": []
+    },
+    {
+      "case_id": "report_multi_005",
+      "question": "If dense search supplies a passage for a RAG answer, what should the search result retain or return besides a score, and how can the application recover the passage verbatim from the source?",
+      "answerability": "full",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Each stored embedding should be associated with a stable passage identifier, source identifier, and original text span."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Search results must return the source text rather than only its vector or similarity score."
+        },
+        {
+          "source_path": "rag.md",
+          "text": "A passage should retain its source identifier, passage identifier, and start and end offsets into the original source text."
+        },
+        {
+          "source_path": "rag.md",
+          "text": "If offsets use zero-based, end-exclusive character positions, the original passage should equal source_text[start:end]."
+        },
+        {
+          "source_path": "rag.md",
+          "text": "Offsets must refer to the same source representation used during ingestion."
+        }
+      ],
+      "expected_facts": [
+        "Dense search must return the actual source text for the passage.",
+        "Keep stable passage and source identifiers and offsets that locate the original text span.",
+        "With zero-based, end-exclusive offsets, recover the passage with source_text[start:end] on the source representation used at ingestion."
+      ],
+      "missing_aspects": []
+    },
+    {
+      "case_id": "report_partial_001",
+      "question": "What does approximate nearest-neighbor search trade off compared with exact vector search, and how much faster was HNSW on this corpus?",
+      "answerability": "partial",
+      "expected_evidence": [
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Exact nearest-neighbor search compares the query vector with every stored vector."
+        },
+        {
+          "source_path": "dense_retrieval.md",
+          "text": "Approximate nearest-neighbor algorithms, such as HNSW, can reduce search latency on larger collections by trading some retrieval accuracy for efficiency."
+        }
+      ],
+      "expected_facts": [
+        "Exact nearest-neighbor search compares the query with every stored vector.",
+        "Approximate search such as HNSW can reduce latency on larger collections at the potential cost of retrieval accuracy."
+      ],
+      "missing_aspects": [
+        "The measured speedup of HNSW over exact vector search on this corpus."
+      ]
+    },
+    {
+      "case_id": "report_partial_002",
+      "question": "Why should raw BM25 and cosine scores be normalized before score fusion, and what exact min-max normalization fallback should be used when all scores in a list are equal?",
+      "answerability": "partial",
+      "expected_evidence": [
+        {
+          "source_path": "bm25.md",
+          "text": "Raw BM25 scores are not probabilities of relevance and are not necessarily comparable with cosine similarity scores."
+        },
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "Directly adding unnormalized BM25 and cosine similarity scores is problematic because the methods produce scores with different scales and distributions."
+        },
+        {
+          "source_path": "hybrid_retrieval.md",
+          "text": "For example, min-max normalization must handle the case where all scores in a list are equal."
+        }
+      ],
+      "expected_facts": [
+        "Raw BM25 and cosine similarity scores can have different scales and distributions, making direct addition problematic.",
+        "An all-equal score list needs special handling in min-max normalization."
+      ],
+      "missing_aspects": [
+        "A prescribed fallback value or normalization rule for an all-equal score list."
+      ]
+    },
+    {
+      "case_id": "report_partial_003",
+      "question": "How should a RAG system respond when its evidence is insufficient, and what numeric confidence threshold should trigger that response?",
+      "answerability": "partial",
+      "expected_evidence": [
+        {
+          "source_path": "rag.md",
+          "text": "If sufficient evidence is unavailable, the system should acknowledge that limitation instead of presenting a confident unsupported answer."
+        }
+      ],
+      "expected_facts": [
+        "When evidence is insufficient, acknowledge the limitation and avoid presenting an unsupported answer as certain."
+      ],
+      "missing_aspects": [
+        "A numeric confidence threshold for deciding when to abstain."
+      ]
+    },
+    {
+      "case_id": "report_none_001",
+      "question": "Which stemming algorithm and stop-word list were actually used to index this corpus with BM25?",
+      "answerability": "none",
+      "expected_evidence": [],
+      "expected_facts": [],
+      "missing_aspects": [
+        "The stemming algorithm used to index this corpus, if any.",
+        "The stop-word list used to index this corpus, if any."
+      ]
+    },
+    {
+      "case_id": "report_none_002",
+      "question": "Which embedding model checkpoint produced this corpus's dense index and what was the dimensionality of its passage vectors?",
+      "answerability": "none",
+      "expected_evidence": [],
+      "expected_facts": [],
+      "missing_aspects": [
+        "The specific embedding model checkpoint used for a dense index of this corpus.",
+        "The dimensionality of the passage vectors in that index."
+      ]
+    },
+    {
+      "case_id": "report_none_003",
+      "question": "What p95 latency was measured on a CPU when cross-encoder reranking was run on 50 query-passage pairs?",
+      "answerability": "none",
+      "expected_evidence": [],
+      "expected_facts": [],
+      "missing_aspects": [
+        "A measured p95 CPU latency for reranking 50 query-passage pairs."
+      ]
+    },
+    {
+      "case_id": "report_none_004",
+      "question": "How long does Europa take to orbit Jupiter?",
+      "answerability": "none",
+      "expected_evidence": [],
+      "expected_facts": [],
+      "missing_aspects": ["Europa's orbital period around Jupiter."]
+    }
+  ]
+}

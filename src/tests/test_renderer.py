@@ -10,7 +10,7 @@ def test_render_markdown(verified_claim):
         status="partial",
         sections=[
             ReportSection(
-                task_id="T001",
+                task_id="task_001",
                 title="BM25",
                 sentences=[
                     ReportSentence(
@@ -20,7 +20,7 @@ def test_render_markdown(verified_claim):
                 ],
             ),
             ReportSection(
-                task_id="T002",
+                task_id="task_002",
                 title="Performance comparison",
                 sentences=[],
             ),
@@ -56,11 +56,11 @@ def test_repeated_citation_has_one_evidence_entry(verified_claim, separate_secti
     ]
     sections = (
         [
-            ReportSection(task_id="T001", title="BM25", sentences=sentences[:1]),
-            ReportSection(task_id="T002", title="Scoring", sentences=sentences[1:]),
+            ReportSection(task_id="task_001", title="BM25", sentences=sentences[:1]),
+            ReportSection(task_id="task_002", title="Scoring", sentences=sentences[1:]),
         ]
         if separate_sections
-        else [ReportSection(task_id="T001", title="BM25", sentences=sentences)]
+        else [ReportSection(task_id="task_001", title="BM25", sentences=sentences)]
     )
     report = ResearchReport(
         question="How does BM25 work?",
@@ -100,7 +100,7 @@ def test_uncited_evidence_is_not_displayed(verified_claim, include_citation):
         status="partial",
         sections=[
             ReportSection(
-                task_id="T001",
+                task_id="task_001",
                 title="BM25",
                 sentences=[
                     ReportSentence(
@@ -133,8 +133,8 @@ def test_failed_research_without_evidence_preserves_empty_sections():
         question="Compare BM25 and dense retrieval.",
         status="failed",
         sections=[
-            ReportSection(task_id="T001", title="BM25", sentences=[]),
-            ReportSection(task_id="T002", title="Dense retrieval", sentences=[]),
+            ReportSection(task_id="task_001", title="BM25", sentences=[]),
+            ReportSection(task_id="task_002", title="Dense retrieval", sentences=[]),
         ],
         evidence={},
     )
