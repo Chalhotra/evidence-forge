@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ask a question about your documents. Get a report with source quotes you can check.">
+  <title>EvidenceForge</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-content">
+      <a class="brand" href="/" aria-label="EvidenceForge home">
+        <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>EvidenceForge</span>
+      </a>
+      <a class="repo-link" href="https://github.com/Chalhotra/evidence-forge" rel="noreferrer">Source code <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">Ask your documents.</h1>
+      <p>Get a research report with source quotes you can check.</p>
+    </section>
+
+    <div class="workspace">
+      <section class="panel inputs" aria-labelledby="inputs-title">
+        <div class="panel-heading">
+          <h2 id="inputs-title">New report</h2>
+          <button type="button" class="text-link" id="example">Try an example</button>
+        </div>
+        <form id="research-form">
+          <fieldset id="inputs">
+            <label for="question">Research question</label>
+            <textarea id="question" required maxlength="500" rows="4" placeholder="What do these documents say about…?"></textarea>
+            <div class="character-count" id="character-count" aria-hidden="true">0 / 500</div>
+
+            <label for="files">Source documents</label>
+            <div class="file-drop" id="file-drop">
+              <span class="upload-icon" aria-hidden="true">↑</span>
+              <strong>Choose files or drop them here</strong>
+              <span>.txt or .md · Up to 4 files</span>
+              <input type="file" id="files" accept=".txt,.md" multiple aria-describedby="file-limits">
+            </div>
+            <p class="file-limits" id="file-limits">16 KiB per file, 48 KiB in total.</p>
+            <ul class="file-list" id="file-list" aria-label="Selected files" hidden></ul>
+
+            <button type="submit" class="primary-button" id="submit">Run research <span aria-hidden="true">→</span></button>
+            <p class="form-error" id="form-error" role="alert" hidden></p>
+          </fieldset>
+          <p class="privacy-note">The question and selected passages go to the model provider. Use files you can share.</p>
+        </form>
+      </section>
+
+      <section class="panel report" id="report-panel" aria-labelledby="report-title">
+        <div class="panel-heading">
+          <h2 id="report-title">Research report</h2>
+          <span class="badge" id="report-status" role="status" hidden></span>
+        </div>
+        <div class="empty" id="report-empty">
+          <div class="empty-icon" aria-hidden="true"><i></i><i></i><i></i></div>
+          <h3>Ready for a question</h3>
+          <p>Add sources and run research to see the report and its citations here.</p>
+        </div>
+        <div class="empty" id="report-loading" role="status" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <h3>Checking the evidence</h3>
+          <p>The workflow searches your sources and verifies each claim before it appears in the report.</p>
+        </div>
+        <div class="report-body" id="report-body" hidden></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -12,10 +12,11 @@ from typing import Literal, Self
 
 from dotenv import load_dotenv
 from fastapi import APIRouter, FastAPI, HTTPException, Request
+from fastapi.staticfiles import StaticFiles
 from groq import Groq
 from pydantic import Field, ValidationError, field_validator, model_validator
 from starlette.requests import ClientDisconnect
-from starlette.responses import Response
+from starlette.responses import FileResponse, Response
 
 from evidence_forge.errors import NoSearchableTextError
 from evidence_forge.ingestion import content_hash
@@ -33,6 +34,7 @@ MAX_CORPUS_BYTES = 48 * 1024
 MAX_REQUEST_BYTES = 128 * 1024
 MAX_RUNS_PER_HOUR = 12
 RATE_WINDOW_SECONDS = 60 * 60
+STATIC_DIR = Path(__file__).with_name("static")
 
 RunIssue = Literal["provider_unavailable", "provider_rejected", "invalid_model_output"]
 RUN_ISSUES: dict[str, RunIssue] = {
@@ -214,6 +216,11 @@ def build_research_response(
 router = APIRouter()
 
 
+@router.get("/", response_class=FileResponse)
+async def index() -> FileResponse:
+    return FileResponse(STATIC_DIR / "index.html")
+
+
 @router.get("/health")
 async def health(request: Request) -> dict[str, str | bool]:
     return {"status": "ok", "research_available": request.app.state.llm is not None}
@@ -278,6 +285,7 @@ def create_app(llm: LLMClient | None = None) -> FastAPI:
         return response
 
     application.include_router(router)
+    application.mount("/assets", StaticFiles(directory=STATIC_DIR), name="assets")
     return application
 
 

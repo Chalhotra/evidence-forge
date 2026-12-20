@@ -231,3 +231,21 @@ def test_active_run_blocks_a_second_run(fake_llm):
 
     asyncio.run(send())
     assert len(fake.calls) == 2
+
+
+def test_same_origin_web_files_are_available():
+    app = web.create_app(Mock())
+
+    async def check():
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
+            home = await client.get("/")
+            script = await client.get("/assets/app.js")
+            css = await client.get("/assets/app.css")
+            assert home.status_code == script.status_code == css.status_code == 200
+            assert 'id="research-form"' in home.text
+            assert 'src="/assets/app.js"' in home.text
+            assert 'fetch("/api/research"' in script.text
+
+    asyncio.run(check())
