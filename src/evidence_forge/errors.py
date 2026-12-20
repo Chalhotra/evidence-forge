@@ -16,3 +16,7 @@ class LLMOutputError(LLMError):
 
 class InvalidResearchPlanError(Exception):
     """The research plan violates application constraints."""
+
+
+class NoSearchableTextError(ValueError):
+    """The documents contain no searchable text."""
