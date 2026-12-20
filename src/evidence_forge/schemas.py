@@ -184,6 +184,7 @@ class ResearchReport(StrictModel):
 
         return self
 
+
 class ReportDraftSection(StrictModel):
     task_id: str
     sentences: list[ReportSentence]

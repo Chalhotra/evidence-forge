@@ -215,5 +215,3 @@ def test_candidate_preserves_empty_task(verified_claim):
     assert report.sections[1].title == "Performance comparison"
     assert report.sections[1].sentences == []
     assert report.status == "partial"
-    
-    

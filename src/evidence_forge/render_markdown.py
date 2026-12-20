@@ -20,8 +20,7 @@ def render_markdown(report: ResearchReport) -> str:
 
         for sentence in section.sentences:
             citations = " ".join(
-                f"[{evidence_id}]"
-                for evidence_id in sentence.evidence_ids
+                f"[{evidence_id}]" for evidence_id in sentence.evidence_ids
             )
 
             lines.append(f"- {sentence.text} {citations}")
@@ -44,17 +43,12 @@ def render_markdown(report: ResearchReport) -> str:
                 f"### {evidence_id}",
                 "",
                 f"**Source:** `{citation.source_path}`",
-                (
-                    f"**Character offsets:** "
-                    f"{citation.start_char}:{citation.end_char}"
-                ),
+                (f"**Character offsets:** {citation.start_char}:{citation.end_char}"),
                 "",
             ]
         )
 
-        lines.extend(
-            f"> {line}" for line in citation.quote.splitlines()
-        )
+        lines.extend(f"> {line}" for line in citation.quote.splitlines())
 
         lines.append("")
 

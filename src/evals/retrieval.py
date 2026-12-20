@@ -1,3 +1,7 @@
+import argparse
+import json
+from pathlib import Path
+from statistics import mean
 from time import perf_counter
 
 from evals.retrieval_metrics import (
@@ -5,8 +9,13 @@ from evals.retrieval_metrics import (
     recall_at_k,
     reciprocal_rank,
 )
-from evidence_forge.retriever import Retriever
+from evals.run import save_recording
+from evidence_forge.chunker import chunk_document
+from evidence_forge.ingestion import load_documents
+from evidence_forge.retriever import BM25Retriever, Retriever
 from evidence_forge.schemas import Chunk
+
+DATASET_PATH = Path(__file__).with_name("retrieval_dataset.json")
 
 
 def evaluate_query(
@@ -56,9 +65,6 @@ def evaluate_query(
     }
 
 
-from statistics import mean
-
-
 def summarize_retrieval(results: list[dict]) -> dict:
     if not results:
         raise ValueError("Evaluation dataset is empty")
@@ -85,18 +91,6 @@ def summarize_retrieval(results: list[dict]) -> dict:
         ),
         "mean_latency_ms": mean(row["latency_ms"] for row in results),
     }
-
-
-import argparse
-import json
-from pathlib import Path
-
-from evals.run import save_recording
-from evidence_forge.chunker import chunk_document
-from evidence_forge.ingestion import load_documents
-from evidence_forge.retriever import BM25Retriever
-
-DATASET_PATH = Path(__file__).with_name("retrieval_dataset.json")
 
 
 def main() -> None:

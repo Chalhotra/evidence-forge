@@ -30,14 +30,10 @@ class ReportEvalCase(StrictModel):
                 )
 
         elif not self.expected_facts or not self.expected_evidence:
-            raise ValueError(
-                "Answerable cases require facts and evidence."
-            )
+            raise ValueError("Answerable cases require facts and evidence.")
 
         if self.answerability == "full" and self.missing_aspects:
-            raise ValueError(
-                "Fully answerable cases cannot have missing aspects."
-            )
+            raise ValueError("Fully answerable cases cannot have missing aspects.")
 
         if self.answerability != "full" and not self.missing_aspects:
             raise ValueError("Missing aspects must be specified.")
@@ -49,8 +45,8 @@ class ReportEvalDataset(StrictModel):
     version: str
     corpus_hashes: dict[str, str]
     cases: list[ReportEvalCase]
-    
-    
+
+
 def load_report_dataset(
     dataset_path: Path,
     corpus_path: Path,
@@ -68,10 +64,7 @@ def validate_report_dataset(
 ) -> ReportEvalDataset:
     documents_by_path = {doc.source_path: doc for doc in documents}
 
-    actual_hashes = {
-        path: doc.content_hash
-        for path, doc in documents_by_path.items()
-    }
+    actual_hashes = {path: doc.content_hash for path, doc in documents_by_path.items()}
 
     if actual_hashes != dataset.corpus_hashes:
         raise ValueError("Evaluation corpus has changed.")
@@ -88,13 +81,9 @@ def validate_report_dataset(
             document = documents_by_path.get(evidence.source_path)
 
             if document is None:
-                raise ValueError(
-                    f"Unknown source: {evidence.source_path}"
-                )
+                raise ValueError(f"Unknown source: {evidence.source_path}")
 
             if evidence.text not in document.text:
-                raise ValueError(
-                    f"Invalid evidence in case {case.case_id}"
-                )
+                raise ValueError(f"Invalid evidence in case {case.case_id}")
 
     return dataset

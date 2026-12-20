@@ -3,6 +3,8 @@
 .env.*
 !.env.example
 !.env.sample
+.envrc
+/.direnv/
 /.aws/
 
 # Python environments, caches, and build output
@@ -26,14 +28,21 @@ dist/
 htmlcov/
 coverage.xml
 
-# Logs and generated evaluation output
+# Local corpora, logs, and generated output
+/corpus/
+/reports/
+/traces/
+/.eval-runs/
 *.log
 /src/evals/**/results.json
 /src/evals/**/recordings/evaluation-*.json
 /src/evals/**/*.aggregate.json
-/.eval-runs/
 
-# Local Codex configuration
+# Local notes and agent configuration
+*.md
+!/README.md
+/day6_context.txt
+/.agents/
 /.codex/
 
 # Editor and operating system files
@@ -44,7 +53,3 @@ coverage.xml
 *~
 .DS_Store
 Thumbs.db
-corpus/
-PROJECT_STATUS.md
-MENTORING_INSTRUCTIONS.md
-LEARNING.md

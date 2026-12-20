@@ -88,7 +88,9 @@ def main() -> None:
         report_evidence = aggregate_evidence(state)
         report_json = TypeAdapter(ReportEvidence).dump_json(report_evidence, indent=2)
         logger.info("Aggregated evidence:\n%s", report_json.decode())
-        check(report_evidence.question == state.question, "Research question is preserved")
+        check(
+            report_evidence.question == state.question, "Research question is preserved"
+        )
         check(
             len(report_evidence.task_evidence) == len(state.tasks),
             "Every task has an evidence group",

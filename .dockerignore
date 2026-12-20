@@ -1,0 +1,8 @@
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src/
+!src/evidence_forge/
+!src/evidence_forge/**
+**/__pycache__/

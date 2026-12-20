@@ -7,7 +7,7 @@ from evals.report_replay import replay_report
 from evidence_forge.ingestion import content_hash
 from evidence_forge.schemas import Claim, Document, ResolvedCitation
 
-RECORDINGS = Path(__file__).resolve().parents[1] / "evals" / "recordings" / "workflow"
+RECORDINGS = Path(__file__).resolve().parents[1] / "src/evals/recordings/workflow"
 
 
 def test_report_replay_scores_task_sections_independently():

@@ -1,3 +1,4 @@
+import json
 import logging
 from dataclasses import dataclass
 from typing import Literal
@@ -5,7 +6,9 @@ from typing import Literal
 from evidence_forge.claim_verifier import ClaimVerifier
 from evidence_forge.config import MAX_LLM_CALLS
 from evidence_forge.errors import LLMOutputError, LLMRequestError, LLMUnavailableError
+from evidence_forge.llm import LLMClient, LLMResult
 from evidence_forge.schemas import (
+    ReportDraft,
     ReportSection,
     ReportSentence,
     ResearchReport,
@@ -16,6 +19,7 @@ from evidence_forge.schemas import (
 from evidence_forge.states import ResearchState
 
 logger = logging.getLogger(__name__)
+
 
 @dataclass
 class ResearchTaskEvidence:
@@ -30,8 +34,8 @@ class ReportEvidence:
     question: str
     task_evidence: list[ResearchTaskEvidence]
     evidence_by_id: dict[str, VerifiedClaim]
-    
-    
+
+
 def aggregate_evidence(state: ResearchState) -> ReportEvidence:
     task_evidence: list[ResearchTaskEvidence] = []
     evidence_by_id: dict[str, VerifiedClaim] = {}
@@ -59,9 +63,8 @@ def aggregate_evidence(state: ResearchState) -> ReportEvidence:
         task_evidence=task_evidence,
         evidence_by_id=evidence_by_id,
     )
-    
-    
-    
+
+
 def build_deterministic_report(
     report_evidence: ReportEvidence,
     *,
@@ -98,9 +101,6 @@ def build_deterministic_report(
     )
 
 
-
-
-    
 REPORT_SYNTHESIS_PROMPT = """
 You are an evidence-grounded research report writer.
 
@@ -127,10 +127,6 @@ Rules:
 
 Return only the requested structured output.
 """.strip()
-
-
-
-import json
 
 
 def build_report_messages(
@@ -179,12 +175,6 @@ def build_report_messages(
             "content": json.dumps(payload, ensure_ascii=False),
         },
     ]
-    
-    
-    
-    
-from evidence_forge.llm import LLMClient, LLMResult
-from evidence_forge.schemas import ReportDraft
 
 
 class ReportWriter:
@@ -204,7 +194,8 @@ class ReportWriter:
             messages=messages,
             response_model=ReportDraft,
         )
-        
+
+
 def build_candidate_report(
     report_evidence: ReportEvidence,
     draft: ReportDraft,
@@ -212,14 +203,10 @@ def build_candidate_report(
     status: Literal["completed", "partial", "failed"],
 ) -> ResearchReport:
     expected_task_ids = {
-        task.task_id
-        for task in report_evidence.task_evidence
-        if task.evidence_ids
+        task.task_id for task in report_evidence.task_evidence if task.evidence_ids
     }
 
-    draft_task_ids = [
-        section.task_id for section in draft.sections
-    ]
+    draft_task_ids = [section.task_id for section in draft.sections]
 
     if len(draft_task_ids) != len(set(draft_task_ids)):
         raise LLMOutputError("Duplicate task IDs in report draft")
@@ -227,34 +214,23 @@ def build_candidate_report(
     if set(draft_task_ids) != expected_task_ids:
         raise LLMOutputError("Missing or unexpected report tasks")
 
-    draft_by_task_id = {
-        section.task_id: section
-        for section in draft.sections
-    }
+    draft_by_task_id = {section.task_id: section for section in draft.sections}
 
     sections: list[ReportSection] = []
 
     for task in report_evidence.task_evidence:
         draft_section = draft_by_task_id.get(task.task_id)
 
-        sentences = (
-            draft_section.sentences
-            if draft_section is not None
-            else []
-        )
+        sentences = draft_section.sentences if draft_section is not None else []
 
         if task.evidence_ids and not sentences:
-            raise LLMOutputError(
-                f"Synthesis produced no sentences for {task.task_id}"
-            )
+            raise LLMOutputError(f"Synthesis produced no sentences for {task.task_id}")
 
         allowed_ids = set(task.evidence_ids)
 
         for sentence in sentences:
             if not set(sentence.evidence_ids).issubset(allowed_ids):
-                raise LLMOutputError(
-                    f"Invalid evidence references for {task.task_id}"
-                )
+                raise LLMOutputError(f"Invalid evidence references for {task.task_id}")
 
         sections.append(
             ReportSection(
@@ -271,6 +247,7 @@ def build_candidate_report(
         evidence=report_evidence.evidence_by_id,
     )
 
+
 def build_report_support_request(
     report: ResearchReport,
 ) -> SupportRequest:
@@ -281,9 +258,7 @@ def build_report_support_request(
             quotations = [
                 {
                     "evidence_id": evidence_id,
-                    "quote": report.evidence[
-                        evidence_id
-                    ].citation.quote,
+                    "quote": report.evidence[evidence_id].citation.quote,
                 }
                 for evidence_id in sentence.evidence_ids
             ]
@@ -301,6 +276,7 @@ def build_report_support_request(
 
     return SupportRequest(checks=checks)
 
+
 def generate_report(
     state: ResearchState,
     writer: ReportWriter,
@@ -312,23 +288,23 @@ def generate_report(
         report_evidence,
         status=state.status,
     )
-    
+
     trace = state.run_trace
-    trace.report_method="deterministic"    
+    trace.report_method = "deterministic"
     if not report_evidence.evidence_by_id:
-        trace.report_fallback_reason="no_verified_evidence"
-        trace.report_fallback_stage="preflight"
+        trace.report_fallback_reason = "no_verified_evidence"
+        trace.report_fallback_stage = "preflight"
         return fallback
 
     if state.llm_blocked:
-        trace.report_fallback_reason="provider_blocked"
-        trace.report_fallback_stage="preflight"
+        trace.report_fallback_reason = "provider_blocked"
+        trace.report_fallback_stage = "preflight"
         logger.warning("Report synthesis skipped: LLM blocked")
         return fallback
 
     if state.llm_calls + 2 > MAX_LLM_CALLS:
-        trace.report_fallback_reason="insufficient_budget"
-        trace.report_fallback_stage="preflight"
+        trace.report_fallback_reason = "insufficient_budget"
+        trace.report_fallback_stage = "preflight"
         logger.warning("Insufficient budget for report synthesis")
         return fallback
 
@@ -336,14 +312,12 @@ def generate_report(
 
     try:
         state.llm_calls += 1
-        
+
         with trace.measure(stage=stage, llm_call=state.llm_calls) as event:
-            
             draft_result = writer.generate(report_evidence)
             event.capture_llm_result(draft_result)
 
         stage = "structural_validation"
-
 
         with trace.measure(stage):
             candidate = build_candidate_report(
@@ -351,13 +325,11 @@ def generate_report(
                 draft_result.data,
                 status=state.status,
             )
-            
-        
 
         stage = "semantic_verification"
-        
+
         with trace.measure(stage) as event:
-            request = build_report_support_request(candidate)        
+            request = build_report_support_request(candidate)
             state.llm_calls += 1
             event.llm_call = state.llm_calls
             support_result = verifier.verify(request)
@@ -366,19 +338,12 @@ def generate_report(
 
             event.counts["checked"] = len(verdicts)
             event.counts["supported"] = sum(
-                verdict.status == "supported"
-                for verdict in verdicts
+                verdict.status == "supported" for verdict in verdicts
             )
 
+            if any(verdict.status != "supported" for verdict in verdicts):
+                logger.warning("Report rejected: unsupported statements")
 
-            if any(
-                verdict.status != "supported"
-                for verdict in verdicts
-            ):
-                logger.warning(
-                    "Report rejected: unsupported statements"
-                )
-                
                 event.outcome = "rejected"
                 event.reason = "unsupported_statements"
                 trace.report_fallback_stage = stage
@@ -399,16 +364,13 @@ def generate_report(
         trace.report_fallback_stage = stage
 
         trace.report_fallback_reason = (
-            str(exc)
-            if stage == "structural_validation"
-            else type(exc).__name__
+            str(exc) if stage == "structural_validation" else type(exc).__name__
         )
-        
+
         logger.warning(
             "Report fallback: stage=%s error_type=%s",
             stage,
             type(exc).__name__,
         )
-        
 
         return fallback

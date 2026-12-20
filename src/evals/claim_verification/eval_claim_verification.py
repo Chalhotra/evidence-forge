@@ -1,5 +1,17 @@
+import json
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+from groq import Groq
+
+from evals.claim_verification.lexical_baseline import lexical_support
+from evals.run import save_recording
 from evidence_forge.citations import verify_citations
-from evidence_forge.schemas import Claim, Passage
+from evidence_forge.claim_verifier import ClaimVerifier
+from evidence_forge.errors import LLMError
+from evidence_forge.llm import GroqLLMClient
+from evidence_forge.schemas import Claim, Passage, SupportCheck, SupportRequest
 
 
 def prepare_case(case: dict):
@@ -20,15 +32,6 @@ def prepare_case(case: dict):
     )[0]
 
     return claim, verdict
-
-
-from evals.claim_verification.lexical_baseline import lexical_support
-from evidence_forge.claim_verifier import ClaimVerifier
-from evidence_forge.errors import LLMError
-from evidence_forge.schemas import (
-    SupportCheck,
-    SupportRequest,
-)
 
 
 def run_evals(
@@ -194,17 +197,6 @@ def summarize_verification(report: dict) -> dict:
         "llm_calls": len(report["calls"]),
         "evaluation_errors": sum(row["error"] is not None for row in results),
     }
-
-
-import json
-import os
-from pathlib import Path
-
-from dotenv import load_dotenv
-from groq import Groq
-
-from evals.run import save_recording
-from evidence_forge.llm import GroqLLMClient
 
 
 def main():

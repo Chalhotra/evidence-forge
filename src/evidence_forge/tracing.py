@@ -9,9 +9,8 @@ from uuid import uuid4
 from evidence_forge.llm import LLMResult
 from evidence_forge.schemas import PlanningResult
 
-EventOutcome =  Literal[
-        "completed", "failed", "fallback", "rejected"
-    ]
+EventOutcome = Literal["completed", "failed", "fallback", "rejected"]
+
 
 @dataclass
 class TraceEvent:
@@ -39,16 +38,13 @@ class TraceEvent:
         self.llm_latency_ms = result.latency_ms
         self.prompt_tokens = result.prompt_tokens
         self.completion_tokens = result.completion_tokens
-        
+
+
 @dataclass
 class RunTrace:
-    run_id: str = field(
-        default_factory=lambda: uuid4().hex
-    )
+    run_id: str = field(default_factory=lambda: uuid4().hex)
     started_at: str = field(
-        default_factory=lambda: datetime.now(
-            timezone.utc
-        ).isoformat()
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
     )
 
     events: list[TraceEvent] = field(default_factory=list)
@@ -58,7 +54,7 @@ class RunTrace:
     report_fallback_reason: str | None = None
 
     wall_time_ms: float | None = None
-    
+
     @contextmanager
     def measure(
         self,

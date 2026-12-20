@@ -55,7 +55,7 @@ sys.modules['evidence_forge.llm'] = None
 sys.modules['evidence_forge.planner'] = None
 runpy.run_module('evals.replay', run_name='__main__')
 """
-    env = {**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1])}
+    env = {**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1] / "src")}
     result = subprocess.run(
         [sys.executable, "-c", script, str(path)],
         env=env,

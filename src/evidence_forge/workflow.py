@@ -48,16 +48,15 @@ class ResearchWorkflow:
 
         try:
             with state.run_trace.measure("planning", llm_call=state.llm_calls) as event:
-                
                 result = self.planner.generate(request)
                 state.planning_result = result
                 event.capture_llm_result(result)
-                
+
                 event.counts["tasks"] = len(result.plan.tasks)
-                
+
                 if result.method == "fallback":
                     event.outcome = "fallback"
-                    event.reason = result.fallback_reason                
+                    event.reason = result.fallback_reason
         except LLMError as exc:
             state.llm_blocked = isinstance(exc, LLMRequestError)
             state.status = "failed"
@@ -102,23 +101,23 @@ class ResearchWorkflow:
             task_state.errors.append("LLM budget exhausted")
             return
         task_state.status = "running"
-        
-#         with state.trace.measure(
-#     "retrieval",
-#     task_id=task_state.task_id,
-# ) as event:
-#     task_state.passages = self.retriever.search(
-#         query=task_state.task.search_query,
-#         limit=MAX_PASSAGES_PER_TASK,
-#     )[:MAX_PASSAGES_PER_TASK]
 
-#     event.counts["passages"] = len(task_state.passages)
+        #         with state.trace.measure(
+        #     "retrieval",
+        #     task_id=task_state.task_id,
+        # ) as event:
+        #     task_state.passages = self.retriever.search(
+        #         query=task_state.task.search_query,
+        #         limit=MAX_PASSAGES_PER_TASK,
+        #     )[:MAX_PASSAGES_PER_TASK]
+
+        #     event.counts["passages"] = len(task_state.passages)
         with state.run_trace.measure("retrieval", task_id=task_state.task_id) as event:
             task_state.passages = self.retriever.search(
                 query=task_state.task.search_query,
                 limit=MAX_PASSAGES_PER_TASK,
             )[:MAX_PASSAGES_PER_TASK]
-            
+
             event.counts["passages"] = len(task_state.passages)
 
         if not task_state.passages:
@@ -132,16 +131,15 @@ class ResearchWorkflow:
         state.llm_calls += 1
 
         try:
-            
-            with state.run_trace.measure("claim_extraction", task_id=task_state.task_id, llm_call=state.llm_calls) as event:
+            with state.run_trace.measure(
+                "claim_extraction", task_id=task_state.task_id, llm_call=state.llm_calls
+            ) as event:
                 result = self.generator.generate(request)
-                event.counts["claims"]= len(result.data.claims)
+                event.counts["claims"] = len(result.data.claims)
                 event.capture_llm_result(result)
 
             task_state.claims.extend(result.data.claims)
 
-            
-                
             self._verify_task_claims(task_state, state)
 
         except LLMRequestError as exc:
@@ -208,16 +206,16 @@ class ResearchWorkflow:
             task_state.status = "skipped"
             task_state.errors.append("Permanent provider failure")
             return
-        
-        
-        with state.run_trace.measure("citation_verification", task_id=task_state.task_id) as event:
+
+        with state.run_trace.measure(
+            "citation_verification", task_id=task_state.task_id
+        ) as event:
             task_state.citation_verdicts = verify_citations(
                 claims=task_state.claims,
                 passages=task_state.passages,
             )
 
             resolved: dict[int, ResolvedCitation] = {}
-            
 
             for index, verdict in enumerate(task_state.citation_verdicts):
                 if verdict.status != "valid":
@@ -241,7 +239,6 @@ class ResearchWorkflow:
 
             event.counts["claims_checked"] = len(task_state.claims)
             event.counts["citations_resolved"] = len(resolved)
-            
 
             task_state.resolved_citations = resolved
 
