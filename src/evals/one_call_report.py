@@ -183,6 +183,8 @@ def compare(
             direct["error"] = type(exc).__name__
             if isinstance(exc, LLMOutputError):
                 direct["output_error_reason"] = str(exc)
+            else:
+                direct["error_reason"] = str(exc)
     else:
         direct["outcome"] = "no_retrieved_passages"
     direct["wall_time_ms"] = (perf_counter() - start) * 1000

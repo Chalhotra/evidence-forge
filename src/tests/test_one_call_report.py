@@ -99,6 +99,7 @@ def test_one_call_uses_saved_passages_and_rejects_inexact_citations(
     assert direct["total_llm_calls_including_shared_plan"] == 2
     assert direct["metrics"]["citation_integrity"] == 0.5
     assert direct["metrics"]["source_recall"] == 1.0
+    assert direct["metrics"]["cited_evidence_recall"] == 1.0
     assert len(direct["report"]["sections"][0]["sentences"]) == 1
     assert [check["status"] for check in direct["citation_checks"]] == [
         "valid",

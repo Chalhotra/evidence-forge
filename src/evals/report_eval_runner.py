@@ -23,6 +23,7 @@ from evals.report_metrics import score_report
 from evidence_forge.chunker import chunk_document
 from evidence_forge.claim_verifier import ClaimVerifier
 from evidence_forge.config import (
+    MAX_COMPLETION_TOKENS_PER_LLM_CALL,
     MAX_LLM_CALLS,
     MAX_PASSAGES_PER_TASK,
     MAX_RESEARCH_TASKS,
@@ -256,6 +257,32 @@ def git_metadata() -> dict[str, Any]:
     }
 
 
+def research_recording_metadata(
+    dataset: ReportEvalDataset,
+    dataset_hash: str,
+    model: str,
+    source_version: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    return {
+        **(git_metadata() if source_version is None else source_version),
+        "dataset_version": dataset.version,
+        "dataset_hash": dataset_hash,
+        "corpus_hashes": dataset.corpus_hashes,
+        "model": model,
+        "config": {
+            "max_llm_calls": MAX_LLM_CALLS,
+            "max_research_tasks": MAX_RESEARCH_TASKS,
+            "max_passages_per_task": MAX_PASSAGES_PER_TASK,
+            "max_completion_tokens_per_llm_call": MAX_COMPLETION_TOKENS_PER_LLM_CALL,
+        },
+        "prompt_hashes": {
+            "planning": content_hash(RESEARCH_PLANNING_PROMPT),
+            "extraction": content_hash(CLAIM_GENERATION_PROMPT),
+            "verification": content_hash(CLAIM_SUPPORT_PROMPT),
+        },
+    }
+
+
 def write_json(path: Path, payload: dict[str, Any]) -> None:
     with path.open("x", encoding="utf-8") as output:
         output.write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
@@ -322,23 +349,9 @@ def main() -> None:
                 recording = record_research(
                     case,
                     workflow,
-                    {
-                        **source_version,
-                        "dataset_version": dataset.version,
-                        "dataset_hash": dataset_hash,
-                        "corpus_hashes": dataset.corpus_hashes,
-                        "model": model,
-                        "config": {
-                            "max_llm_calls": MAX_LLM_CALLS,
-                            "max_research_tasks": MAX_RESEARCH_TASKS,
-                            "max_passages_per_task": MAX_PASSAGES_PER_TASK,
-                        },
-                        "prompt_hashes": {
-                            "planning": content_hash(RESEARCH_PLANNING_PROMPT),
-                            "extraction": content_hash(CLAIM_GENERATION_PROMPT),
-                            "verification": content_hash(CLAIM_SUPPORT_PROMPT),
-                        },
-                    },
+                    research_recording_metadata(
+                        dataset, dataset_hash, model, source_version
+                    ),
                 )
 
             research_path = args.out_dir / "research.json"

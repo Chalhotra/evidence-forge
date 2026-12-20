@@ -48,11 +48,12 @@ def test_run_case_distinguishes_report_timeout_from_abstention(
     )
     state = ResearchState(
         question=case.question,
-        status="completed" if has_evidence else "failed",
+        status="completed",
         llm_calls=3,
         tasks=[
             TaskState(
                 task_id="task_001",
+                status="completed",
                 task=ResearchTask(
                     facet="Document length", question=case.question, search_query="BM25"
                 ),
@@ -72,12 +73,13 @@ def test_run_case_distinguishes_report_timeout_from_abstention(
     verifier.verify.assert_not_called()
     assert returned_state is state
     assert record["case_id"] == case.case_id
-    assert record["research_status"] == state.status
+    assert record["research_status"] == "completed"
     assert record["llm_calls"] == (4 if has_evidence else 3)
     assert record["latency_ms"] >= 0
     assert record["execution_error"] is has_evidence
     report = ResearchReport.model_validate(record["report"])
     assert report.question == case.question
+    assert report.status == "completed"
     assert bool(report.sections[0].sentences) is has_evidence
     assert state.run_trace.report_method == "deterministic"
 

@@ -31,9 +31,14 @@ def score_citations(
     case: ReportEvalCase,
     documents_by_id: dict[str, Document],
 ) -> dict:
+    """Score document coverage and exact labeled span coverage among valid quotes."""
     total_citations = 0
     valid_citations = 0
     cited_sources = set()
+    expected_spans = {
+        (evidence.source_path, evidence.text) for evidence in case.expected_evidence
+    }
+    matched_spans = set()
 
     for cite in cited_claims:
         total_citations += 1
@@ -54,9 +59,13 @@ def score_citations(
         if valid:
             valid_citations += 1
             cited_sources.add(citation.source_path)
+            matched_spans.update(
+                (source_path, text)
+                for source_path, text in expected_spans
+                if source_path == citation.source_path and text in citation.quote
+            )
 
-    expected_sources = {evidence.source_path for evidence in case.expected_evidence}
-
+    expected_sources = {source_path for source_path, _ in expected_spans}
     matched_sources = expected_sources & cited_sources
 
     return {
@@ -66,4 +75,7 @@ def score_citations(
         "expected_sources": len(expected_sources),
         "matched_sources": len(matched_sources),
         "source_recall": ratio(len(matched_sources), len(expected_sources)),
+        "expected_evidence_spans": len(expected_spans),
+        "matched_evidence_spans": len(matched_spans),
+        "cited_evidence_recall": ratio(len(matched_spans), len(expected_spans)),
     }

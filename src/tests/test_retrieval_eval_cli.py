@@ -9,7 +9,17 @@ from evals.run import save_recording
 
 
 def test_default_corpus_evaluates_annotated_dataset(monkeypatch, tmp_path, capsys):
-    monkeypatch.chdir(Path(__file__).resolve().parents[2])
+    recording_path = (
+        Path(__file__).resolve().parents[1]
+        / "evals/recordings/workflow/bm25-vs-dense-retrieval.json"
+    )
+    recording = json.loads(recording_path.read_text(encoding="utf-8"))
+    corpus = tmp_path / "corpus"
+    corpus.mkdir()
+    for document in recording["documents"]:
+        (corpus / document["source_path"]).write_bytes(document["text"].encode("utf-8"))
+
+    monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(sys, "argv", ["retrieval"])
     monkeypatch.setattr(
         retrieval,
