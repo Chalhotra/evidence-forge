@@ -22,6 +22,7 @@ TaskStatus = Literal[
     "skipped",
 ]
 
+# A completed run can have zero verified claims. Check task evidence separately.
 RunStatus = Literal[
     "pending",
     "planning",

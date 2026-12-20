@@ -11,6 +11,7 @@ from evidence_forge import main
     [
         ("supported", "llm", None),
         ("insufficient_evidence", "deterministic", "unsupported_statements"),
+        (None, "deterministic", "no_verified_evidence"),
     ],
 )
 def test_cli_exports_trace(
@@ -45,15 +46,19 @@ def test_cli_exports_trace(
         "task_id": "task_001",
         "sentences": [{"text": paraphrase, "evidence_ids": ["E001"]}],
     }
-    llm = fake_llm(
-        [
-            {"tasks": [task]},
-            {"claims": [claim]},
-            {"verdicts": [support]},
-            {"sections": [section]},
-            {"verdicts": [dict(support, status=verdict)]},
-        ]
-    )
+    responses = [{"tasks": [task]}]
+    if verdict is None:
+        responses.append({"claims": []})
+    else:
+        responses.extend(
+            [
+                {"claims": [claim]},
+                {"verdicts": [support]},
+                {"sections": [section]},
+                {"verdicts": [dict(support, status=verdict)]},
+            ]
+        )
+    llm = fake_llm(responses)
     monkeypatch.setattr(main, "load_dotenv", Mock())
     monkeypatch.setattr(main, "Groq", Mock())
     monkeypatch.setattr(main, "GroqLLMClient", Mock(return_value=llm))
@@ -64,18 +69,31 @@ def test_cli_exports_trace(
 
     stdout = capsys.readouterr().out
     assert stdout.startswith(f"# {question}\n")
-    expected_sentence = paraphrase if expected_method == "llm" else quote
-    assert f"- {expected_sentence} [E001]" in stdout
+    if verdict is None:
+        assert "**Research status:** completed" in stdout
+        assert "*Insufficient verified evidence.*" in stdout
+    else:
+        expected_sentence = paraphrase if expected_method == "llm" else quote
+        assert f"- {expected_sentence} [E001]" in stdout
     raw_trace = trace_path.read_text(encoding="utf-8")
     assert quote not in raw_trace
     assert question not in raw_trace
     trace = json.loads(raw_trace)
     assert trace["status"] == "completed"
-    assert trace["llm_calls"] == len(llm.calls) == 5
+    assert trace["llm_calls"] == len(llm.calls) == len(responses)
     assert trace["report_method"] == expected_method
     assert trace["report_fallback_reason"] == expected_reason
     assert trace["wall_time_ms"] > 0
     assert trace["events"][-1]["stage"] == "markdown_rendering"
+    if verdict is None:
+        assert [event["stage"] for event in trace["events"]] == [
+            "planning",
+            "retrieval",
+            "claim_extraction",
+            "citation_verification",
+            "markdown_rendering",
+        ]
+        return
     claim_verification = next(
         event for event in trace["events"] if event["stage"] == "claim_verification"
     )

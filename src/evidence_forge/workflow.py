@@ -179,7 +179,16 @@ class ResearchWorkflow:
                     task_state.errors.append("Permanent provider failure")
 
         if not any(task.verified_claims for task in state.tasks):
-            state.status = "failed"
+            clean_abstention = (
+                not state.llm_blocked
+                and not state.errors
+                and bool(state.tasks)
+                and all(
+                    task.status == "completed" and not task.errors
+                    for task in state.tasks
+                )
+            )
+            state.status = "completed" if clean_abstention else "failed"
 
         elif not state.llm_blocked and all(
             task.status == "completed" and task.verified_claims for task in state.tasks

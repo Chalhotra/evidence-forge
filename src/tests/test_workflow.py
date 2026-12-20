@@ -1,3 +1,4 @@
+from dataclasses import replace
 from unittest.mock import Mock
 
 import pytest
@@ -8,6 +9,8 @@ from evidence_forge.generator import ClaimGenerator
 from evidence_forge.ingestion import content_hash
 from evidence_forge.llm import LLMClient, LLMResult
 from evidence_forge.planner import ResearchPlanner
+from evidence_forge.render_markdown import render_markdown
+from evidence_forge.reporting import ReportWriter, generate_report
 from evidence_forge.retriever import BM25Retriever
 from evidence_forge.schemas import (
     Chunk,
@@ -112,6 +115,34 @@ def workflow_with_llm(evidence_context):
         for response in data
     ]
     return workflow, llm, results
+
+
+@pytest.mark.parametrize(
+    "has_passages", [False, True], ids=["no-passages", "no-claims"]
+)
+def test_clean_abstention_is_completed_with_empty_report(
+    workflow_with_llm, has_passages
+):
+    workflow, llm, (plan, claims, _) = workflow_with_llm
+    responses = [plan]
+    if has_passages:
+        empty_claims = replace(claims, data=ClaimResponse(claims=[]))
+        responses.extend([empty_claims] * len(plan.data.tasks))
+    else:
+        workflow.retriever.search.return_value = []
+    llm.generate.side_effect = responses
+
+    state = workflow.run("What was the measured BM25 speedup?")
+    report = generate_report(state, ReportWriter(llm), ClaimVerifier(llm))
+
+    assert state.status == report.status == "completed"
+    assert state.llm_calls == llm.generate.call_count == len(responses)
+    assert all(task.status == "completed" for task in state.tasks)
+    assert report.evidence == {}
+    assert all(not section.sentences for section in report.sections)
+    markdown = render_markdown(report)
+    assert "**Research status:** completed" in markdown
+    assert "Insufficient verified evidence." in markdown
 
 
 @pytest.mark.parametrize(

@@ -6,6 +6,7 @@ from typing import Generic, Protocol, TypeVar
 from groq import APIConnectionError, APIStatusError, Groq
 from pydantic import BaseModel, ValidationError
 
+from evidence_forge.config import MAX_COMPLETION_TOKENS_PER_LLM_CALL
 from evidence_forge.errors import (
     LLMOutputError,
     LLMRequestError,
@@ -53,7 +54,7 @@ class GroqLLMClient:
                 model=self.model,
                 messages=messages,
                 temperature=0.2,
-                max_completion_tokens=1024,
+                max_completion_tokens=MAX_COMPLETION_TOKENS_PER_LLM_CALL,
                 response_format={
                     "type": "json_schema",
                     "json_schema": {
